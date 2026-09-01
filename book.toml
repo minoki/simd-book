@@ -2,3 +2,14 @@
 title = "SIMDと行列乗算覚え書き"
 authors = ["ARATA Mizuki"]
 language = "ja"
+src = "src"
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/minoki/simd-book"
+no-section-label = false
+
+[output.html.fold]
+enable = true
+level = 1

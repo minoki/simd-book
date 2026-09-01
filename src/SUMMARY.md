@@ -1,3 +1,32 @@
 # Summary
 
-- [Chapter 1](./chapter_1.md)
+[はじめに](./introduction.md)
+
+# 第I部 並列計算とSIMDの基礎
+
+- [並列計算の考え方](./part1/parallelism.md)
+- [SIMD 概要](./part1/simd-overview.md)
+- [C から SIMD 命令を使う](./part1/simd-from-c.md)
+
+# 第II部 GPU の基礎
+
+- [GPU 概要](./part2/gpu-overview.md)
+
+# 第III部 行列乗算
+
+- [行列乗算の方針](./part3/matmul-strategy.md)
+- [行列乗算の実装例](./part3/matmul-impl.md)
+- [行列乗算向け命令セット拡張](./part3/matmul-isa.md)
+- [行列アクセラレータ: AMX / ACE / SME / IME](./part3/matrix-accelerators.md)
+- [GPU を使った行列乗算](./part3/matmul-gpu.md)
+
+# 第IV部 おわりに
+
+- [プログラミング言語から見た SIMD](./part4/language-design.md)
+
+# 付録
+
+- [ビルドと実行環境](./appendix/build.md)
+- [ベンチマークの取り方](./appendix/benchmark.md)
+- [用語対応表](./appendix/glossary.md)
+- [参考文献](./appendix/references.md)
