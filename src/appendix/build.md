@@ -83,7 +83,7 @@ sde64 -gnr -- ./a.out          # Granite Rapids
 sde64 -dmr -- ./a.out          # Diamond Rapids (AVX10.2 など)
 ```
 
-- AMXを使うプログラムでも、SDE上ではOSのXFD許可要求（`arch_prctl(ARCH_REQ_XCOMP_PERM, ...)`）が必要かどうかがホストOSに依存する。実機とSDEで挙動が違いうる点は本文（第9.3節）に注記する。
+- AMXを使うプログラムでも、SDE上ではOSのXFD許可要求（`arch_prctl(ARCH_REQ_XCOMP_PERM, ...)`）が必要かどうかがホストOSに依存する。実機とSDEで挙動が違いうる点は本文（第8.3節）に注記する。
 - 命令の意味の検証には十分だが、性能の測定には使えない（エミュレーションなので）。AMXの性能について書くときは、実測ではなく仕様上のスループットの議論であることを明記する。
 
 ## A.5 QEMUで「動くもの」「動かないもの」
@@ -124,8 +124,8 @@ code/
   common/    共通のベンチマークハーネスと参照実装
   vecadd/    第4章のベクトル加算
   matmul/    第5〜6章の行列乗算
-  lowprec/   第8章の低精度・行列命令
-  accel/     第9章の AMX / SME
+  lowprec/   第7章の低精度・行列命令
+  accel/     第8章の AMX / SME
   gpu/       第10章の OpenCL / WebGPU / Metal / Vulkan
 ```
 

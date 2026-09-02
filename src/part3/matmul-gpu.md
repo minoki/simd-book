@@ -1,6 +1,6 @@
 # GPUを使った行列乗算
 
-> **[骨子]** 構成の方針：最適化の段階（9.1〜9.3）を先に1度だけ説明し、それを4つのAPIで書き分ける（9.4〜9.7）。同じアルゴリズムを4回説明するのは冗長なので、9.4以降はホスト側の骨格とシェーダ言語の差分に集中する。
+> **[骨子]** 構成の方針：最適化の段階（10.1〜10.3）を先に1度だけ説明し、それを4つのAPIで書き分ける（10.4〜10.7）。同じアルゴリズムを4回説明するのは冗長なので、10.4以降はホスト側の骨格とシェーダ言語の差分に集中する。
 >
 > 検証状況：自動検証環境（VM）にはGPUスタックがないので、この章のコードは自動検証の対象外。実機で測る：
 > - Metal: Apple M4 Pro (macOS)
@@ -20,15 +20,15 @@
   for k in 0..N: acc += A[i][k] * B[k][j]
   C[i][j] = acc
   ```
-- 何が悪いか（第5.4節の語彙で説明する）：
+- 何が悪いか（第9.4節の語彙で説明する）：
   - `A[i][k]` はsubgroup内の全invocationが同じ値を読む（ブロードキャストになるので、まだマシ）。
   - `B[k][j]` は `j` について連続なのでcoalesceする。行優先ならこれは意外と悪くない。
-  - しかし `A`・`B` をdeviceメモリから `N` 回ずつ読んでいる。演算強度は第6.3節の素朴なCPU実装と同じ0.25 FLOP/byte。
+  - しかし `A`・`B` をdeviceメモリから `N` 回ずつ読んでいる。演算強度は第5.3節の素朴なCPU実装と同じ0.25 FLOP/byte。
 - ここでの教訓：GPUは演算器が多いぶん、メモリ律速にはより簡単に落ちる。ルーフラインの傾きがCPUより険しい。
 
 ## 10.2 workgroup共有メモリによるタイリング
 
-- 第6.5節の「値の再利用」をGPUの階層に写す。共有メモリがCPUのL1に相当する。
+- 第5.5節の「値の再利用」をGPUの階層に写す。共有メモリがCPUのL1に相当する。
 - `TILE × TILE` のworkgroupを作り、各invocationが `A`・`B` の1要素ずつを共有メモリに載せ、barrierを挟んで `TILE` 回の積和を回す。
   ```text
   for kt in 0..N step TILE:
@@ -39,15 +39,15 @@
       barrier()
   ```
 - 演算強度が `TILE` 倍になる。
-- バンクコンフリクト（第5.4節）：`As[ty][k]` は `k` について同一列を読むので、`TILE` が32の倍数だと全invocationが同じバンクに当たる。`As[TILE][TILE+1]` とパディングする定番の対策。
+- バンクコンフリクト（第9.4節）：`As[ty][k]` は `k` について同一列を読むので、`TILE` が32の倍数だと全invocationが同じバンクに当たる。`As[TILE][TILE+1]` とパディングする定番の対策。
 - barrierの位置：2つ目のbarrierを忘れると、次の反復のロードが前の反復の読み出しを踏む。制御フローが割れた状態でbarrierに入ってはいけない、という制約も再掲。
 
 ## 10.3 1 invocation複数出力（レジスタタイリング）
 
-- 第6.6節の `mr × nr` マイクロカーネルに相当する段階。1 invocationが `C` の `TM × TN` ブロックを担当し、アキュムレータをレジスタに置く。
+- 第5.6節の `mr × nr` マイクロカーネルに相当する段階。1 invocationが `C` の `TM × TN` ブロックを担当し、アキュムレータをレジスタに置く。
 - `A` の1要素と `B` の `TN` 要素を読んで `TN` 回の積和、これを `TM` 行分。共有メモリからの読み出し回数が `1/TM`・`1/TN` になる。
 - ベクトル型ロード：`float4` でロードして4要素まとめて扱う。メモリトランザクション数が減る。
-- 占有率とのトレードオフ（第5.7節の回収）：
+- 占有率とのトレードオフ（第9.7節の回収）：
   - `TM × TN` を大きくするとレジスタ使用量が増え、同時に常駐できるworkgroup数が減る → レイテンシを隠せなくなる。
   - CPUでは「アキュムレータは多いほどよい（レジスタが尽きるまで）」だったが、GPUでは途中に最適点がある。この違いがCPUとGPUの設計思想の差を最もよく表している。
   - 表：`TM × TN` を変えたときのレジスタ数・理論占有率・演算強度。
@@ -56,7 +56,7 @@
 ## 10.4 OpenCL実装
 
 - 測定機：AMD Radeon。
-- 最初に置く理由：ホストAPIが素のCで、第5.6節の5ステップがそのまま見えるため。
+- 最初に置く理由：ホストAPIが素のCで、第9.6節の5ステップがそのまま見えるため。
 - ホスト側：`clGetPlatformIDs` → `clCreateContext` → `clCreateCommandQueue` → `clCreateBuffer` → `clCreateProgramWithSource` / `clBuildProgram` → `clSetKernelArg` → `clEnqueueNDRangeKernel` → `clEnqueueReadBuffer`。
 - カーネル言語（OpenCL C）：`__kernel`, `__global`, `__local`, `get_global_id`, `get_local_id`, `barrier(CLK_LOCAL_MEM_FENCE)`。
 - 用語の注意を再掲：OpenCLの `__local` は「workgroup共有メモリ」であって、CUDAの"local memory"（invocation私有）とは逆。
@@ -79,8 +79,8 @@
 - 測定機：Apple M4 Pro（macOS）。ユニファイドメモリなので、他の3つとはメモリ転送の扱いが根本的に違う点に注意して測る。
 - ホスト側はObjective-CまたはSwift: `MTLCreateSystemDefaultDevice` → `newBufferWithLength` → `newLibraryWithSource` → `newComputePipelineStateWithFunction` → `MTLCommandBuffer` / `MTLComputeCommandEncoder` → `dispatchThreadgroups` → `waitUntilCompleted`。
 - MSLはC++ベース：`kernel void`, `device float*`, `threadgroup float*`, `[[thread_position_in_grid]]`, `[[threadgroup_position_in_grid]]`, `threadgroup_barrier(mem_flags::mem_threadgroup)`。
-- `simdgroup_matrix`: `simdgroup_float8x8` と `simdgroup_multiply_accumulate`。第5.7節・第9.7節で触れた「subgroup全体で小行列積」の実物。SIMD-group 32スレッドが協調して8×8の行列積を実行する。
-  - これを使った版と使わない版の比較を載せると、第9章のCPU側行列命令との対比が効く。
+- `simdgroup_matrix`: `simdgroup_float8x8` と `simdgroup_multiply_accumulate`。第9.7節・第8.7節で触れた「subgroup全体で小行列積」の実物。SIMD-group 32スレッドが協調して8×8の行列積を実行する。
+  - これを使った版と使わない版の比較を載せると、第8章のCPU側行列命令との対比が効く。
 - Apple GPUの特徴：ユニファイドメモリなので明示的な転送が不要（`MTLStorageModeShared`）。これは他の3つと大きく違う点なので強調する。
 
 ## 10.7 Vulkan / SPIR-V実装
@@ -110,4 +110,4 @@
   - 行列ユニットを前提とした専用のデータレイアウト（swizzle）。
   - 非同期コピー、ダブルバッファリングによるロードと演算のオーバーラップ。
   - アセンブリ（SASS等）レベルでの命令スケジューリング。
-- 第III部全体のまとめ：CPUでもGPUでも、やっていることは「メモリ階層の各段で値を何回使い回すか」という同じ問題であった。命令セットの違い（第2章）や実行モデルの違い（第5章）は、その同じ問題の解き方の違いに過ぎない、と締める。
+- 第II部・第III部を通したまとめ：CPUでもGPUでも、やっていることは「メモリ階層の各段で値を何回使い回すか」という同じ問題であった。命令セットの違い（第2章）や実行モデルの違い（第9章）は、その同じ問題の解き方の違いに過ぎない、と締める。

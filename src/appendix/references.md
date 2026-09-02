@@ -13,8 +13,8 @@
 - Arm Neon Intrinsics Reference / Arm SVE, SME Intrinsics Reference
 - RISC-V "V" Vector Extension Specification：<https://github.com/riscvarchive/riscv-v-spec>
 - RISC-V Vector Intrinsic Specification：<https://github.com/riscv-non-isa/rvv-intrinsic-doc>
-- SpacemiT IME（Integrated Matrix Extension）のドキュメント：<https://github.com/spacemit-com/docs-ai>（第8.5節、第9.6節）
-- The AI Compute Extensions (ACE) for x86, x86 Ecosystem Advisory Group Whitepaper：<https://x86ecosystem.org/>（第9.4節）
+- SpacemiT IME（Integrated Matrix Extension）のドキュメント：<https://github.com/spacemit-com/docs-ai>（第7.5節、第8.6節）
+- The AI Compute Extensions (ACE) for x86, x86 Ecosystem Advisory Group Whitepaper：<https://x86ecosystem.org/>（第8.4節）
 
 ## D.2 行列乗算
 
@@ -34,7 +34,7 @@
 
 - OpenCL Specification / Vulkan Specification / WebGPU Specification / WGSL Specification
 - Metal Shading Language Specification
-- "How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance"等のGEMM最適化解説（第9.1〜9.3節の段階分けの参考）
+- "How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance"等のGEMM最適化解説（第10.1〜10.3節の段階分けの参考）
 
 ## D.5 著者の関連記事
 
@@ -48,7 +48,7 @@
 - 「CPUの機能を実行時に検出する：x86編」：<https://zenn.dev/mod_poppo/articles/detect-processor-features-x86>（第4.8節）
 - 「CPUの機能を実行時に検出する：実践編」：<https://zenn.dev/mod_poppo/articles/using-processor-features>（第4.8節。function multiversioningもこちら）
 - 「AVX10.2の新機能」：<https://zenn.dev/mod_poppo/articles/new-features-of-avx10-2>（第3.1節）
-- 「Arm's Scalable Matrix Extension（SME）を試す」（第9.5節）
+- 「Arm's Scalable Matrix Extension（SME）を試す」（第8.5節）
 
 ## D.6 ツール
 

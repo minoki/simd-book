@@ -4,7 +4,7 @@
 
 ## C.1 GPUの実行モデル
 
-本書はVulkan / WebGPUの用語を基準とする（第5.3節）。
+本書はVulkan / WebGPUの用語を基準とする（第9.3節）。
 
 | 本書（Vulkan/WebGPU） | CUDA | OpenCL | Metal |
 | --- | --- | --- | --- |
