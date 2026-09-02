@@ -1,4 +1,4 @@
-第3章のコード。シグネチャは可変長修飾型でサイズを先頭に置く:
+第4章のコード。シグネチャは可変長修飾型でサイズを先頭に置く:
 
 ```c
 void vecadd(size_t n, float c[restrict n], const float a[restrict n], const float b[restrict n]);

@@ -15,6 +15,9 @@ QEMU_ARM_SVE ?= qemu-aarch64 -cpu max,sve512=on
 
 # 可変長修飾型を使うので C99 以降 (第5.1.3節)
 OPT       := -std=c17 -O3 -Wall -Wextra
+# 自動ベクトル化を無効にしたビルドも並べて測る (第7.2節)
+NOVEC_GCC   := -fno-tree-vectorize
+NOVEC_CLANG := -fno-vectorize -fno-slp-vectorize
 SDE       ?= sde64 -spr
 NEON_ARCH := -march=armv8.2-a+dotprod+bf16
 I8MM_ARCH := -march=armv8.6-a+i8mm
@@ -42,6 +45,7 @@ check-native: $(BIN)
 	@echo "== native (plain C / NEON) =="
 	@echo "TODO: vecadd/plain.c vecadd/neon.c vecadd/gnuvec.c vecadd/sum.c"
 	@echo "TODO: matmul/layout_demo.c matmul/scalar.c matmul/autovec.c matmul/neon.c"
+	@echo "TODO: autovec.c は $(NOVEC_GCC) 付き / 無しの両方を測る"
 	@echo "TODO: lowprec/neon_dot.c lowprec/neon_mmla.c lowprec/neon_bfmmla.c"
 
 # --- x86: AVX2 / AVX-512 は QEMU で照合。VNNI/BF16/AMX はビルドのみ ---
