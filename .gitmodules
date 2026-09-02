@@ -1,0 +1,15 @@
+[submodule "zenn"]
+	path = resources/zenn
+	url = https://github.com/minoki/zenn.git
+[submodule "riscv-rvv-intrinsic-doc"]
+	path = resources/riscv-rvv-intrinsic-doc
+	url = https://github.com/riscv-non-isa/riscv-rvv-intrinsic-doc.git
+[submodule "resources/riscv-isa-manual"]
+	path = resources/riscv-isa-manual
+	url = https://github.com/riscv/riscv-isa-manual.git
+[submodule "resources/spacemit-docs-ai"]
+	path = resources/spacemit-docs-ai
+	url = https://github.com/spacemit-com/docs-ai.git
+[submodule "resources/acle"]
+	path = resources/acle
+	url = https://github.com/ARM-software/acle.git
