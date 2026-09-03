@@ -49,8 +49,20 @@
 - 「CPUの機能を実行時に検出する：実践編」：<https://zenn.dev/mod_poppo/articles/using-processor-features>（第4.8節。function multiversioningもこちら）
 - 「AVX10.2の新機能」：<https://zenn.dev/mod_poppo/articles/new-features-of-avx10-2>（第3.1節）
 - 「Arm's Scalable Matrix Extension（SME）を試す」（第8.5節）
+- 「x86 APXは関数の呼び出し規約をどう変えるか」：<https://blog.miz-ar.info/2026/07/x86-apx-calling-convention/>（第8.2.4節。レジスタを増やすとABIがどうなるかという話）
 
-## D.6 ツール
+## D.6 プログラミング言語まわり（第11章）
+
+- Rustのfloat algebraic operations（`f32::algebraic_add` など）：標準ライブラリのドキュメントと安定化のトラッキングissue（第11.2節）
+- `std::intrinsics` のfast系演算（第11.2節。algebraic系との違いに注意）
+- Rustのエイリアス規則とLLVMの `noalias`（第11.3節）
+- ISO C: `restrict` の規定（N3220 6.7.4）（第11.3節）
+- Zigの `comptime`：<https://ziglang.org/documentation/master/#comptime>（第11.7節）
+- P1045R1 "constexpr Function Parameters"（第11.7節）
+- ISPC：<https://ispc.github.io/>（第11.8節）
+- Halide：<https://halide-lang.org/>（第11.8節。計算とスケジュールの分離）
+
+## D.7 ツール
 
 - godbolt.org（Compiler Explorer）：生成コードの確認に
 - QEMU：<https://www.qemu.org/>

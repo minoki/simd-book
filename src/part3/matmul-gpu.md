@@ -81,7 +81,10 @@
 - MSLはC++ベース：`kernel void`, `device float*`, `threadgroup float*`, `[[thread_position_in_grid]]`, `[[threadgroup_position_in_grid]]`, `threadgroup_barrier(mem_flags::mem_threadgroup)`。
 - `simdgroup_matrix`: `simdgroup_float8x8` と `simdgroup_multiply_accumulate`。第9.7節・第8.7節で触れた「subgroup全体で小行列積」の実物。SIMD-group 32スレッドが協調して8×8の行列積を実行する。
   - これを使った版と使わない版の比較を載せると、第8章のCPU側行列命令との対比が効く。
-- Apple GPUの特徴：ユニファイドメモリなので明示的な転送が不要（`MTLStorageModeShared`）。これは他の3つと大きく違う点なので強調する。
+- Apple GPUの特徴：ユニファイドメモリなので、ホストとデバイスの間で明示的にコピーする必要がない（`MTLStorageModeShared`）。他の3つと大きく違う点なので強調する。ただし、次の2点を併せて書く。
+  - **「転送が要らない」＝「何も考えなくてよい」ではない**。バッファにはストレージモード（`shared` / `private` / `managed` / `memoryless`）があり、どれを選ぶかで可視性の扱いが変わる。`managed` ではCPU側の変更を `didModifyRange:` で、GPU側の変更を `synchronizeResource:` で明示的に反映させる必要がある。Apple Siliconの `shared` バッファではハードウェアがコヒーレンシを見てくれると理解しているが、筆者はここに確信がないので、本書では「コマンドバッファの完了を待ってから読む」という安全側の作法で統一し、断定は避ける。少なくともGPUの書き込みが見えるタイミングは完了待ちで規定されるので、計測にも正当性検証にも支障はない。
+  - **Metal＝ユニファイドメモリではない**。Metalが出た当初のMacはIntel + AMDのディスクリートGPUという構成があり、そこではGPU側に別のメモリがあって `managed` モードが要った。ユニファイドメモリなのはApple Siliconだからであって、APIの性質ではない。本書がM4 Proで測った数字を「Metalは転送が要らないから速い」と一般化してはいけない、という注意をここに書く。
+  - 測定上の含意：転送時間を含めるか含めないかという議論（付録B.6）が、環境によって意味を変える。ユニファイドメモリの機械では「含めても小さい」が、ディスクリートGPUでは「PCIe越しの往復が支配的」になりうる。第10.8節の比較では、この差が測定機の差として効いていることを明記する。
 
 ## 10.7 Vulkan / SPIR-V実装
 
