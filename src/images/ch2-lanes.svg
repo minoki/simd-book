@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="sans-serif" font-size="13">
+  <rect width="720" height="300" fill="#fff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <!-- (a) lane-wise add -->
+  <text x="20" y="24" font-weight="bold">（a）レーンごとの加算（SIMDの原則）</text>
+  <g font-family="monospace" font-size="13">
+    <text x="20" y="62">a</text>
+    <rect x="40" y="44" width="50" height="26" fill="#cfe2ff" stroke="#333"/><text x="65" y="62" text-anchor="middle">a0</text>
+    <rect x="90" y="44" width="50" height="26" fill="#cfe2ff" stroke="#333"/><text x="115" y="62" text-anchor="middle">a1</text>
+    <rect x="140" y="44" width="50" height="26" fill="#cfe2ff" stroke="#333"/><text x="165" y="62" text-anchor="middle">a2</text>
+    <rect x="190" y="44" width="50" height="26" fill="#cfe2ff" stroke="#333"/><text x="215" y="62" text-anchor="middle">a3</text>
+    <text x="20" y="102">b</text>
+    <rect x="40" y="84" width="50" height="26" fill="#ffd6a5" stroke="#333"/><text x="65" y="102" text-anchor="middle">b0</text>
+    <rect x="90" y="84" width="50" height="26" fill="#ffd6a5" stroke="#333"/><text x="115" y="102" text-anchor="middle">b1</text>
+    <rect x="140" y="84" width="50" height="26" fill="#ffd6a5" stroke="#333"/><text x="165" y="102" text-anchor="middle">b2</text>
+    <rect x="190" y="84" width="50" height="26" fill="#ffd6a5" stroke="#333"/><text x="215" y="102" text-anchor="middle">b3</text>
+    <text x="65" y="126" text-anchor="middle">+</text><text x="115" y="126" text-anchor="middle">+</text><text x="165" y="126" text-anchor="middle">+</text><text x="215" y="126" text-anchor="middle">+</text>
+    <text x="20" y="162">c</text>
+    <rect x="40" y="144" width="50" height="26" fill="#d4edda" stroke="#333"/><text x="65" y="162" text-anchor="middle">a0+b0</text>
+    <rect x="90" y="144" width="50" height="26" fill="#d4edda" stroke="#333"/><text x="115" y="162" text-anchor="middle">a1+b1</text>
+    <rect x="140" y="144" width="50" height="26" fill="#d4edda" stroke="#333"/><text x="165" y="162" text-anchor="middle">a2+b2</text>
+    <rect x="190" y="144" width="50" height="26" fill="#d4edda" stroke="#333"/><text x="215" y="162" text-anchor="middle">a3+b3</text>
+  </g>
+  <g stroke="#333" fill="none">
+    <line x1="65" y1="132" x2="65" y2="144" marker-end="url(#arrow)"/>
+    <line x1="115" y1="132" x2="115" y2="144" marker-end="url(#arrow)"/>
+    <line x1="165" y1="132" x2="165" y2="144" marker-end="url(#arrow)"/>
+    <line x1="215" y1="132" x2="215" y2="144" marker-end="url(#arrow)"/>
+  </g>
+  <line x1="65" y1="185" x2="65" y2="195" stroke="#333"/><line x1="65" y1="195" x2="215" y2="195" stroke="#333"/><line x1="215" y1="185" x2="215" y2="195" stroke="#333"/>
+  <text x="140" y="212" text-anchor="middle" font-size="12" fill="#555">レーンをまたぐ配線がない</text>
+
+  <!-- (b) horizontal sum -->
+  <text x="330" y="24" font-weight="bold">（b）水平演算（全レーンの総和）</text>
+  <g font-family="monospace" font-size="13">
+    <rect x="350" y="44" width="50" height="26" fill="#cfe2ff" stroke="#333"/><text x="375" y="62" text-anchor="middle">a0</text>
+    <rect x="400" y="44" width="50" height="26" fill="#cfe2ff" stroke="#333"/><text x="425" y="62" text-anchor="middle">a1</text>
+    <rect x="450" y="44" width="50" height="26" fill="#cfe2ff" stroke="#333"/><text x="475" y="62" text-anchor="middle">a2</text>
+    <rect x="500" y="44" width="50" height="26" fill="#cfe2ff" stroke="#333"/><text x="525" y="62" text-anchor="middle">a3</text>
+    <rect x="400" y="144" width="100" height="26" fill="#d4edda" stroke="#333"/><text x="450" y="162" text-anchor="middle">a0+a1+a2+a3</text>
+  </g>
+  <g stroke="#333" fill="none">
+    <path d="M 375 70 L 440 144" marker-end="url(#arrow)"/>
+    <path d="M 425 70 L 447 144" marker-end="url(#arrow)"/>
+    <path d="M 475 70 L 453 144" marker-end="url(#arrow)"/>
+    <path d="M 525 70 L 460 144" marker-end="url(#arrow)"/>
+  </g>
+  <text x="450" y="212" text-anchor="middle" font-size="12" fill="#555">レーンをまたぐ。たいてい遅い</text>
+
+  <!-- (c) shuffle -->
+  <text x="330" y="246" font-weight="bold" font-size="12">（c）シャッフル：レーンの中身を別の位置へ動かす</text>
+  <g font-family="monospace" font-size="12">
+    <rect x="350" y="256" width="40" height="22" fill="#cfe2ff" stroke="#333"/><text x="370" y="272" text-anchor="middle">a0</text>
+    <rect x="390" y="256" width="40" height="22" fill="#cfe2ff" stroke="#333"/><text x="410" y="272" text-anchor="middle">a1</text>
+    <rect x="430" y="256" width="40" height="22" fill="#cfe2ff" stroke="#333"/><text x="450" y="272" text-anchor="middle">a2</text>
+    <rect x="470" y="256" width="40" height="22" fill="#cfe2ff" stroke="#333"/><text x="490" y="272" text-anchor="middle">a3</text>
+    <text x="530" y="272">→</text>
+    <rect x="550" y="256" width="40" height="22" fill="#e2d9f3" stroke="#333"/><text x="570" y="272" text-anchor="middle">a2</text>
+    <rect x="590" y="256" width="40" height="22" fill="#e2d9f3" stroke="#333"/><text x="610" y="272" text-anchor="middle">a3</text>
+    <rect x="630" y="256" width="40" height="22" fill="#e2d9f3" stroke="#333"/><text x="650" y="272" text-anchor="middle">a0</text>
+    <rect x="670" y="256" width="40" height="22" fill="#e2d9f3" stroke="#333"/><text x="690" y="272" text-anchor="middle">a1</text>
+  </g>
+</svg>
