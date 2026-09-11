@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="sans-serif" font-size="13">
+  <rect width="720" height="300" fill="#fff"/>
+  <!-- (a) 時間方向 -->
+  <text x="20" y="24" font-weight="bold">（a）時間方向に広げる</text>
+  <text x="20" y="62" font-size="12">演算器</text>
+  <g>
+    <rect x="70" y="44" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="85" y="62" text-anchor="middle">1</text>
+    <rect x="100" y="44" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="115" y="62" text-anchor="middle">2</text>
+    <rect x="130" y="44" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="145" y="62" text-anchor="middle">3</text>
+    <rect x="160" y="44" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="175" y="62" text-anchor="middle">4</text>
+    <rect x="190" y="44" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="205" y="62" text-anchor="middle">5</text>
+    <rect x="220" y="44" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="235" y="62" text-anchor="middle">6</text>
+    <rect x="250" y="44" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="265" y="62" text-anchor="middle">7</text>
+    <rect x="280" y="44" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="295" y="62" text-anchor="middle">8</text>
+  </g>
+  <line x1="70" y1="84" x2="320" y2="84" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="330" y="88" font-size="12">時間</text>
+  <text x="70" y="104" font-size="12" fill="#555">N個の演算にN単位時間</text>
+
+  <!-- (b) 空間方向 -->
+  <text x="400" y="24" font-weight="bold">（b）空間方向に広げる</text>
+  <g font-size="12">
+    <text x="400" y="62">演算器1</text><rect x="460" y="44" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="475" y="62" text-anchor="middle" font-size="13">1</text>
+    <text x="400" y="92">演算器2</text><rect x="460" y="74" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="475" y="92" text-anchor="middle" font-size="13">2</text>
+    <text x="400" y="122">演算器3</text><rect x="460" y="104" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="475" y="122" text-anchor="middle" font-size="13">3</text>
+    <text x="400" y="152">演算器4</text><rect x="460" y="134" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="475" y="152" text-anchor="middle" font-size="13">4</text>
+    <text x="400" y="182">演算器5</text><rect x="460" y="164" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="475" y="182" text-anchor="middle" font-size="13">5</text>
+    <text x="400" y="212">演算器6</text><rect x="460" y="194" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="475" y="212" text-anchor="middle" font-size="13">6</text>
+    <text x="400" y="242">演算器7</text><rect x="460" y="224" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="475" y="242" text-anchor="middle" font-size="13">7</text>
+    <text x="400" y="272">演算器8</text><rect x="460" y="254" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="475" y="272" text-anchor="middle" font-size="13">8</text>
+  </g>
+  <line x1="460" y1="290" x2="560" y2="290" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="570" y="294" font-size="12">時間</text>
+  <text x="510" y="62" font-size="12" fill="#555">N個の演算に</text>
+  <text x="510" y="78" font-size="12" fill="#555">1単位時間</text>
+
+  <!-- (c) 組み合わせ -->
+  <text x="20" y="150" font-weight="bold">（c）両方を組み合わせる</text>
+  <g font-size="12">
+    <text x="20" y="188">演算器1</text>
+    <rect x="80" y="170" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="95" y="188" text-anchor="middle" font-size="13">1</text>
+    <rect x="110" y="170" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="125" y="188" text-anchor="middle" font-size="13">3</text>
+    <rect x="140" y="170" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="155" y="188" text-anchor="middle" font-size="13">5</text>
+    <rect x="170" y="170" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="185" y="188" text-anchor="middle" font-size="13">7</text>
+    <text x="20" y="218">演算器2</text>
+    <rect x="80" y="200" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="95" y="218" text-anchor="middle" font-size="13">2</text>
+    <rect x="110" y="200" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="125" y="218" text-anchor="middle" font-size="13">4</text>
+    <rect x="140" y="200" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="155" y="218" text-anchor="middle" font-size="13">6</text>
+    <rect x="170" y="200" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="185" y="218" text-anchor="middle" font-size="13">8</text>
+  </g>
+  <line x1="80" y1="240" x2="230" y2="240" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="240" y="244" font-size="12">時間</text>
+  <text x="80" y="262" font-size="12" fill="#555">演算器2個なら N/2 単位時間</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+</svg>

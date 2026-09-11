@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" font-family="sans-serif" font-size="13">
+  <rect width="720" height="500" fill="#fff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <!-- grid -->
+  <g stroke="#ddd">
+    <line x1="80" y1="440" x2="80" y2="40"/><line x1="160" y1="440" x2="160" y2="40"/><line x1="240" y1="440" x2="240" y2="40"/>
+    <line x1="320" y1="440" x2="320" y2="40"/><line x1="400" y1="440" x2="400" y2="40"/><line x1="480" y1="440" x2="480" y2="40"/><line x1="560" y1="440" x2="560" y2="40"/>
+    <line x1="80" y1="440" x2="560" y2="440"/><line x1="80" y1="360" x2="560" y2="360"/><line x1="80" y1="280" x2="560" y2="280"/>
+    <line x1="80" y1="200" x2="560" y2="200"/><line x1="80" y1="120" x2="560" y2="120"/><line x1="80" y1="40" x2="560" y2="40"/>
+  </g>
+  <!-- axes -->
+  <line x1="80" y1="440" x2="580" y2="440" stroke="#333" marker-end="url(#arrow)"/>
+  <line x1="80" y1="440" x2="80" y2="20" stroke="#333" marker-end="url(#arrow)"/>
+  <g font-size="12" text-anchor="middle">
+    <text x="80" y="458">1/16</text><text x="160" y="458">1/4</text><text x="240" y="458">1</text><text x="320" y="458">4</text>
+    <text x="400" y="458">16</text><text x="480" y="458">64</text><text x="560" y="458">256</text>
+  </g>
+  <text x="330" y="484" text-anchor="middle">演算強度（FLOP/byte、対数目盛）</text>
+  <g font-size="12" text-anchor="end">
+    <text x="72" y="444">1</text><text x="72" y="364">4</text><text x="72" y="284">16</text><text x="72" y="204">64</text><text x="72" y="124">256</text><text x="72" y="44">1024</text>
+  </g>
+  <text x="18" y="240" transform="rotate(-90 18 240)" text-anchor="middle">到達性能（GFLOP/s、対数目盛）</text>
+  <!-- roofline: BW 50 GB/s, peak 400 GFLOP/s, ridge at 8 FLOP/byte -->
+  <polyline points="80,374.4 360,94.4 560,94.4" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+  <text x="440" y="86" fill="#c0392b" font-size="12">演算ピーク 400 GFLOP/s</text>
+  <text x="150" y="240" fill="#c0392b" font-size="12" transform="rotate(-45 150 240)">メモリ帯域 50 GB/s × 演算強度</text>
+  <line x1="360" y1="94.4" x2="360" y2="440" stroke="#c0392b" stroke-dasharray="4 3"/>
+  <text x="366" y="430" fill="#c0392b" font-size="12">分岐点 8 FLOP/byte</text>
+  <!-- region labels -->
+  <text x="110" y="150" fill="#555" font-size="12">メモリ律速の領域</text>
+  <text x="420" y="300" fill="#555" font-size="12">演算律速の領域</text>
+  <!-- points -->
+  <circle cx="96.6" cy="357.6" r="5" fill="#1f6feb"/>
+  <text x="106" y="380" font-size="12" fill="#1f6feb">ベクトル加算（1/12）</text>
+  <circle cx="160" cy="294.3" r="5" fill="#1f6feb"/>
+  <text x="170" y="318" font-size="12" fill="#1f6feb">総和、素朴な行列乗算の内側ループ（1/4）</text>
+  <circle cx="536.5" cy="94.4" r="5" fill="#1f6feb"/>
+  <text x="470" y="128" font-size="12" fill="#1f6feb">行列乗算の原理的な上限</text>
+  <text x="470" y="144" font-size="12" fill="#1f6feb">（N=1024 で約 170）</text>
+  <!-- arrow from naive to ideal -->
+  <path d="M 175 290 Q 380 220 525 100" fill="none" stroke="#1f6feb" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="290" y="215" font-size="12" fill="#1f6feb">第II部・第III部でやること</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
+  <rect width="760" height="330" fill="#fff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <!-- (a) 独立な演算 -->
+  <text x="20" y="24" font-weight="bold">（a）独立な演算を流す</text>
+  <text x="20" y="44" font-size="12" fill="#555">レイテンシ4サイクル、毎サイクル1個発行</text>
+  <g font-size="12">
+    <text x="20" y="72">段1</text><text x="20" y="102">段2</text><text x="20" y="132">段3</text><text x="20" y="162">段4</text>
+  </g>
+  <g>
+    <!-- op1 -->
+    <rect x="60" y="54" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="75" y="72" text-anchor="middle">1</text>
+    <rect x="90" y="84" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="105" y="102" text-anchor="middle">1</text>
+    <rect x="120" y="114" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="135" y="132" text-anchor="middle">1</text>
+    <rect x="150" y="144" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="165" y="162" text-anchor="middle">1</text>
+    <!-- op2 -->
+    <rect x="90" y="54" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="105" y="72" text-anchor="middle">2</text>
+    <rect x="120" y="84" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="135" y="102" text-anchor="middle">2</text>
+    <rect x="150" y="114" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="165" y="132" text-anchor="middle">2</text>
+    <rect x="180" y="144" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="195" y="162" text-anchor="middle">2</text>
+    <!-- op3 -->
+    <rect x="120" y="54" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="135" y="72" text-anchor="middle">3</text>
+    <rect x="150" y="84" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="165" y="102" text-anchor="middle">3</text>
+    <rect x="180" y="114" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="195" y="132" text-anchor="middle">3</text>
+    <rect x="210" y="144" width="30" height="26" fill="#d4edda" stroke="#333"/><text x="225" y="162" text-anchor="middle">3</text>
+    <!-- op4 -->
+    <rect x="150" y="54" width="30" height="26" fill="#f8d7da" stroke="#333"/><text x="165" y="72" text-anchor="middle">4</text>
+    <rect x="180" y="84" width="30" height="26" fill="#f8d7da" stroke="#333"/><text x="195" y="102" text-anchor="middle">4</text>
+    <rect x="210" y="114" width="30" height="26" fill="#f8d7da" stroke="#333"/><text x="225" y="132" text-anchor="middle">4</text>
+    <rect x="240" y="144" width="30" height="26" fill="#f8d7da" stroke="#333"/><text x="255" y="162" text-anchor="middle">4</text>
+    <!-- op5 -->
+    <rect x="180" y="54" width="30" height="26" fill="#e2d9f3" stroke="#333"/><text x="195" y="72" text-anchor="middle">5</text>
+    <rect x="210" y="84" width="30" height="26" fill="#e2d9f3" stroke="#333"/><text x="225" y="102" text-anchor="middle">5</text>
+    <rect x="240" y="114" width="30" height="26" fill="#e2d9f3" stroke="#333"/><text x="255" y="132" text-anchor="middle">5</text>
+    <rect x="270" y="144" width="30" height="26" fill="#e2d9f3" stroke="#333"/><text x="285" y="162" text-anchor="middle">5</text>
+  </g>
+  <line x1="60" y1="180" x2="330" y2="180" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="340" y="184" font-size="12">時間（サイクル）</text>
+
+  <!-- (b) 依存した演算 -->
+  <text x="400" y="24" font-weight="bold">（b）依存した演算を流す</text>
+  <text x="400" y="44" font-size="12" fill="#555">前の結果が出るまで次を投入できない</text>
+  <g font-size="12">
+    <text x="400" y="72">段1</text><text x="400" y="102">段2</text><text x="400" y="132">段3</text><text x="400" y="162">段4</text>
+  </g>
+  <g>
+    <rect x="440" y="54" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="455" y="72" text-anchor="middle">1</text>
+    <rect x="470" y="84" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="485" y="102" text-anchor="middle">1</text>
+    <rect x="500" y="114" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="515" y="132" text-anchor="middle">1</text>
+    <rect x="530" y="144" width="30" height="26" fill="#cfe2ff" stroke="#333"/><text x="545" y="162" text-anchor="middle">1</text>
+    <rect x="560" y="54" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="575" y="72" text-anchor="middle">2</text>
+    <rect x="590" y="84" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="605" y="102" text-anchor="middle">2</text>
+    <rect x="620" y="114" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="635" y="132" text-anchor="middle">2</text>
+    <rect x="650" y="144" width="30" height="26" fill="#ffd6a5" stroke="#333"/><text x="665" y="162" text-anchor="middle">2</text>
+  </g>
+  <line x1="440" y1="180" x2="700" y2="180" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="400" y="200" font-size="12" fill="#555">空いた段は遊んでいる。4サイクルに1個しか進まない</text>
+
+  <!-- 下段：発行幅2の場合 -->
+  <text x="20" y="236" font-weight="bold">（c）毎サイクル2個発行できる演算器（レイテンシ4）</text>
+  <text x="20" y="256" font-size="12" fill="#555">埋め切るには 4×2 = 8 個の独立な演算が同時に処理中である必要がある</text>
+  <g font-size="11">
+    <rect x="60" y="266" width="30" height="20" fill="#cfe2ff" stroke="#333"/><rect x="60" y="286" width="30" height="20" fill="#cfe2ff" stroke="#333"/>
+    <rect x="90" y="266" width="30" height="20" fill="#ffd6a5" stroke="#333"/><rect x="90" y="286" width="30" height="20" fill="#ffd6a5" stroke="#333"/>
+    <rect x="120" y="266" width="30" height="20" fill="#d4edda" stroke="#333"/><rect x="120" y="286" width="30" height="20" fill="#d4edda" stroke="#333"/>
+    <rect x="150" y="266" width="30" height="20" fill="#f8d7da" stroke="#333"/><rect x="150" y="286" width="30" height="20" fill="#f8d7da" stroke="#333"/>
+    <text x="75" y="280" text-anchor="middle">1</text><text x="75" y="300" text-anchor="middle">2</text>
+    <text x="105" y="280" text-anchor="middle">3</text><text x="105" y="300" text-anchor="middle">4</text>
+    <text x="135" y="280" text-anchor="middle">5</text><text x="135" y="300" text-anchor="middle">6</text>
+    <text x="165" y="280" text-anchor="middle">7</text><text x="165" y="300" text-anchor="middle">8</text>
+    <text x="190" y="290" font-size="12">← ある瞬間に各段にいる演算（段1〜4 × 2レーン）</text>
+  </g>
+</svg>
