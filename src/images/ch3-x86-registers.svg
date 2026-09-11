@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="sans-serif" font-size="13">
+  <rect width="760" height="300" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">x86のベクトルレジスタ：XMM、YMM、ZMMは同じレジスタの下位部分</text>
+  <g font-family="monospace" font-size="12">
+    <!-- register 0: ZMM (full), YMM (left half), XMM (left quarter) -->
+    <rect x="90" y="48" width="640" height="28" fill="#e2d9f3" stroke="#333"/>
+    <rect x="90" y="48" width="320" height="28" fill="#ffd6a5" stroke="#333"/>
+    <rect x="90" y="48" width="160" height="28" fill="#cfe2ff" stroke="#333"/>
+    <text x="170" y="67" text-anchor="middle">XMM0（128bit）</text>
+    <text x="330" y="67" text-anchor="middle">YMM0（256bit）</text>
+    <text x="570" y="67" text-anchor="middle">ZMM0（512bit）</text>
+    <text x="20" y="67">0</text>
+    <text x="90" y="92" font-size="11" fill="#555">bit 0</text>
+    <text x="730" y="92" font-size="11" fill="#555" text-anchor="end">bit 511</text>
+    <!-- registers 1..15 -->
+    <g stroke="#333">
+      <rect x="90" y="104" width="640" height="10" fill="#e2d9f3"/><rect x="90" y="104" width="320" height="10" fill="#ffd6a5"/><rect x="90" y="104" width="160" height="10" fill="#cfe2ff"/>
+      <rect x="90" y="118" width="640" height="10" fill="#e2d9f3"/><rect x="90" y="118" width="320" height="10" fill="#ffd6a5"/><rect x="90" y="118" width="160" height="10" fill="#cfe2ff"/>
+      <rect x="90" y="146" width="640" height="10" fill="#e2d9f3"/><rect x="90" y="146" width="320" height="10" fill="#ffd6a5"/><rect x="90" y="146" width="160" height="10" fill="#cfe2ff"/>
+    </g>
+    <text x="20" y="113">1</text>
+    <text x="20" y="127">2</text>
+    <text x="400" y="141" text-anchor="middle" fill="#555">…</text>
+    <text x="20" y="155">15</text>
+    <!-- registers 16..31: EVEX only -->
+    <g stroke="#333">
+      <rect x="90" y="172" width="640" height="10" fill="#e2d9f3"/><rect x="90" y="172" width="320" height="10" fill="#ffd6a5" stroke-dasharray="3,2"/><rect x="90" y="172" width="160" height="10" fill="#cfe2ff" stroke-dasharray="3,2"/>
+      <rect x="90" y="200" width="640" height="10" fill="#e2d9f3"/><rect x="90" y="200" width="320" height="10" fill="#ffd6a5" stroke-dasharray="3,2"/><rect x="90" y="200" width="160" height="10" fill="#cfe2ff" stroke-dasharray="3,2"/>
+    </g>
+    <text x="20" y="181">16</text>
+    <text x="400" y="195" text-anchor="middle" fill="#555">…</text>
+    <text x="20" y="209">31</text>
+  </g>
+  <text x="90" y="232" font-size="12">XMM0〜15：SSE以降　YMM0〜15：AVX以降　ZMM0〜31：AVX-512（EVEX）以降</text>
+  <text x="90" y="250" font-size="12" fill="#555">16〜31番のXMM／YMM部分（点線）もEVEXエンコーディングでのみ使える</text>
+  <g font-family="monospace" font-size="12">
+    <text x="90" y="283">マスクレジスタ（AVX-512）</text>
+    <g fill="#d4edda" stroke="#333">
+      <rect x="290" y="268" width="48" height="20"/><rect x="342" y="268" width="48" height="20"/><rect x="394" y="268" width="48" height="20"/><rect x="446" y="268" width="48" height="20"/>
+      <rect x="498" y="268" width="48" height="20"/><rect x="550" y="268" width="48" height="20"/><rect x="602" y="268" width="48" height="20"/><rect x="654" y="268" width="48" height="20"/>
+    </g>
+    <text x="314" y="283" text-anchor="middle">k0</text><text x="366" y="283" text-anchor="middle">k1</text><text x="418" y="283" text-anchor="middle">k2</text><text x="470" y="283" text-anchor="middle">k3</text>
+    <text x="522" y="283" text-anchor="middle">k4</text><text x="574" y="283" text-anchor="middle">k5</text><text x="626" y="283" text-anchor="middle">k6</text><text x="678" y="283" text-anchor="middle">k7</text>
+  </g>
+</svg>

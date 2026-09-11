@@ -40,7 +40,7 @@
 
 本書と内容が重なる部分は、以下の記事に詳しい。
 
-- 「SIMD命令比較」：<https://zenn.dev/mod_poppo/articles/simd-comparison>（第2章）
+- 「SIMD命令比較」：<https://zenn.dev/mod_poppo/articles/simd-comparison>（第2章、第3章）
 - 「AVX10とは何だったのか」：<https://blog.miz-ar.info/2026/08/avx10/>（第3.1節。2025年3月の方針変更の経緯）
 - 「x86-64機械語入門AVX/AVX-512編」：<https://zenn.dev/mod_poppo/articles/x86-64-vex-evex>（第3.1節、本書では踏み込まないエンコーディングの話）
 - 「RISC-Vベクトル拡張（Vector, RVV）メモ」：<https://zenn.dev/mod_poppo/scraps/c04489c3759e20>（第3.3節、第4.5節）
