@@ -135,7 +135,7 @@ fn vecadd(@builtin(global_invocation_id) gid : vec3<u32>) {
 
 - workgroup barrier: workgroup内の全invocationの待ち合わせ+共有メモリの可視性。制御フローが割れた状態でbarrierに到達してはいけない。
 - subgroup操作：shuffle / broadcast / reduction。barrierなしで交換できる。
-- atomics: storage buffer /共有メモリ上のatomic演算。
+- atomics: storage buffer／共有メモリ上のatomic演算。
 - ホストとデバイスの同期：コマンドバッファ、キュー、フェンス。「dispatchは非同期に積まれる」ことと、計測するときは必ず完了を待つ必要があること（付録Bにも関係）。
 
 ## 9.6 APIの地図
@@ -148,7 +148,7 @@ fn vecadd(@builtin(global_invocation_id) gid : vec3<u32>) {
 | CUDA | CUDA C++ | PTX | NVIDIAのみ |
 | Metal | MSL（C++ベース） | AIR（仕様非公開） | Appleプラットフォーム |
 | Vulkan | GLSL / HLSL / Slang | SPIR-V | 広い。ただしホスト側が非常に冗長 |
-| WebGPU | WGSL | なし | ブラウザ/ wgpu / Dawn |
+| WebGPU | WGSL | なし | ブラウザ／wgpu／Dawn |
 
 共通の骨格（擬似コードを1つだけ載せ、第10章では各APIの差分だけを示す）：
 

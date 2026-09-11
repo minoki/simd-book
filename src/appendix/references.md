@@ -59,8 +59,13 @@
 - ISO C: `restrict` の規定（N3220 6.7.4）（第11.3節）
 - Zigの `comptime`：<https://ziglang.org/documentation/master/#comptime>（第11.7節）
 - P1045R1 "constexpr Function Parameters"（第11.7節）
-- ISPC：<https://ispc.github.io/>（第11.8節）
-- Halide：<https://halide-lang.org/>（第11.8節。計算とスケジュールの分離）
+- ISPC：<https://ispc.github.io/>（第11.9節）
+- Halide：<https://halide-lang.org/>（第11.9節。計算とスケジュールの分離）
+- Juliaの `@simd` と `@fastmath`（第11.2節。許可の粒度がループと式に分かれている例）
+- Zigの `inline for`（第11.8節。comptimeによる確実なループ展開）
+- P1306 "Expansion statements"（C++26の `template for`）（第11.8節）
+- Futhark：<https://futhark-lang.org/>（コラム「関数型言語の理念は生きるか」）
+- Accelerate（Haskellの配列計算ライブラリ）（同コラム）
 
 ## D.7 ツール
 

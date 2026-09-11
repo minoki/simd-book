@@ -40,7 +40,7 @@
 - 命名規則の読み方を分解して示す：`_mm256_add_ps` = `_mm` +幅 `256` +演算 `add` +型 `ps`（packed single）。型サフィックスの表（`ps`, `pd`, `epi32`, `epu8`, `si256`, …）。
 - `_mm256_loadu_ps` / `_mm256_storeu_ps`。`load`（aligned）との違い。
 - 剰余の処理：
-  - SSE/AVX: スカラーのループで処理する/ `maskload` を使う。
+  - SSE/AVX: スカラーのループで処理する／`maskload` を使う。
   - AVX-512: `__mmask16 m = _cvtu32_mask16((1u << rem) - 1);` からの `_mm512_maskz_loadu_ps` / `_mm512_mask_storeu_ps`。マスクによって剰余ループが消えることを示す。SVE/RVVと同じ発想がここにある、と指摘する。
 - コンパイル時に `-mavx2` などが必要なこと、関数単位で有効化する `__attribute__((target("avx2")))` があること。
 
@@ -67,7 +67,7 @@
   }
   ```
   剰余ループが存在しない。`whilelt` が最終反復で自動的に部分マスクを作る。
-- predicationのサフィックス `_z`（マスク外はゼロ）/ `_m`（マージ）/ `_x`（don't care）の使い分け。
+- predicationのサフィックス `_z`（マスク外はゼロ）／`_m`（マージ）／`_x`（don't care）の使い分け。
 - `svcntw()` は実行時に決まる値であり、コンパイル時定数ではない。
 - 実験：`qemu-aarch64 -cpu max,sve256=on` と `sve512=on` で同じバイナリを走らせ、両方正しく動くことを示す。VLAの御利益はここにある。
 
@@ -96,13 +96,13 @@
 - `code/vecadd/gnuvec.c`【ネイティブ+クロス各種】
 - `typedef float f32x4 __attribute__((vector_size(16)));` として `a + b` と書ける。gcc/clang共通。
   - 演算子がそのまま使える。ターゲットのベクトル幅より長い型も書けて、コンパイラが分割してくれる。
-  - `__builtin_shufflevector`（clang）/ `__builtin_shuffle`（gcc）、`__builtin_convertvector`。
+  - `__builtin_shufflevector`（clang）／`__builtin_shuffle`（gcc）、`__builtin_convertvector`。
 - 限界：ISA固有の命令（FMAのレーン指定、飽和演算、`SDOT` 等）には届かない。「移植可能な8割」を書く道具。
 - 移植性ライブラリの位置づけを1段落ずつ：
   - Google Highway: VLAも含めて抽象化。実行時ディスパッチ機構込み。
   - `std::simd` (C++26): 固定幅中心。
   - xsimd, Eve, SIMDe（他のISAのintrinsicsをエミュレートする方向）。
-- 表：「書きやすさ/到達性能/移植性」で6つのアプローチを比較。この章のまとめ表。
+- 表：「書きやすさ／到達性能／移植性」で6つのアプローチを比較。この章のまとめ表。
 
 ## 4.7 もう一つの題材：総和（reduction）
 

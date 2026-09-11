@@ -52,23 +52,23 @@
 | 本書の表記 | 英語 |
 | --- | --- |
 | レーン | lane |
-| 行優先/列優先 | row-major / column-major |
+| 行優先／列優先 | row-major / column-major |
 | 可変長修飾型 | variably modified type |
-| 総和/リダクション | reduction |
+| 総和／リダクション | reduction |
 | 結合法則 | associativity |
 | ベクトル長非依存 | vector length agnostic (VLA) |
-| 述語/マスク | predicate / mask |
-| 空間方向/時間方向 | （対応する英語なし。本書独自の整理、第1章） |
-| 構造体の配列/配列の構造体 | AoS / SoA |
+| 述語／マスク | predicate / mask |
+| 空間方向／時間方向 | （対応する英語なし。本書独自の整理、第1章） |
+| 構造体の配列／配列の構造体 | AoS / SoA |
 | プレディケート | predicate |
 | サイズ不定の型 | sizeless type |
 | 可変長修飾型 | variably modified type |
-| 集約/分散 | gather / scatter |
+| 集約／分散 | gather / scatter |
 | 演算強度 | arithmetic intensity |
 | マイクロカーネル | micro-kernel |
 | パッキング | packing |
-| ブロッキング/タイリング | blocking / tiling |
+| ブロッキング／タイリング | blocking / tiling |
 | アキュムレータ多重化 | accumulator unrolling |
 | ストリーミングモード | streaming mode (SME) |
-| タイル/スライス | tile / slice (SME, AMX) |
+| タイル／スライス | tile / slice (SME, AMX) |
 | 占有率 | occupancy |
