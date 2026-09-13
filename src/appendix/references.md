@@ -44,6 +44,7 @@
 - 「AVX10とは何だったのか」：<https://blog.miz-ar.info/2026/08/avx10/>（第3.1節。2025年3月の方針変更の経緯）
 - 「x86-64機械語入門AVX/AVX-512編」：<https://zenn.dev/mod_poppo/articles/x86-64-vex-evex>（第3.1節、本書では踏み込まないエンコーディングの話）
 - 「RISC-Vベクトル拡張（Vector, RVV）メモ」：<https://zenn.dev/mod_poppo/scraps/c04489c3759e20>（第3.3節、第4.5節）
+- 「自動ベクトル化とC言語のrestrict」：<https://zenn.dev/mod_poppo/articles/vectorization-and-restrict>（第4.1節）
 - 「Arm32のSIMD（NEON）と非正規化数」：<https://zenn.dev/mod_poppo/articles/arm32-neon-subnormal>（第4.1節のコラム）
 - 「CPUの機能を実行時に検出する：x86編」：<https://zenn.dev/mod_poppo/articles/detect-processor-features-x86>（第4.8節）
 - 「CPUの機能を実行時に検出する：実践編」：<https://zenn.dev/mod_poppo/articles/using-processor-features>（第4.8節。function multiversioningもこちら）

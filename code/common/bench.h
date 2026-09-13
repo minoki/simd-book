@@ -2,6 +2,12 @@
 #ifndef SIMDBOOK_BENCH_H
 #define SIMDBOOK_BENCH_H
 
+/* clock_gettime は POSIX なので、-std=c17 でも見えるようにする。
+ * このヘッダは <time.h> より先に include すること。 */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>

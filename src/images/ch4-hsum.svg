@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
+  <rect width="760" height="330" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">AVXの水平加算：8要素を4、2、1と半分ずつ畳む</text>
+  <g font-family="monospace" font-size="12">
+    <!-- row 0: ymm 8 elements -->
+    <text x="20" y="66">ymm</text>
+    <g fill="#ffd6a5" stroke="#333">
+      <rect x="80" y="48" width="70" height="26"/><rect x="150" y="48" width="70" height="26"/><rect x="220" y="48" width="70" height="26"/><rect x="290" y="48" width="70" height="26"/>
+    </g>
+    <g fill="#cfe2ff" stroke="#333">
+      <rect x="360" y="48" width="70" height="26"/><rect x="430" y="48" width="70" height="26"/><rect x="500" y="48" width="70" height="26"/><rect x="570" y="48" width="70" height="26"/>
+    </g>
+    <text x="115" y="66" text-anchor="middle">s0</text><text x="185" y="66" text-anchor="middle">s1</text><text x="255" y="66" text-anchor="middle">s2</text><text x="325" y="66" text-anchor="middle">s3</text>
+    <text x="395" y="66" text-anchor="middle">s4</text><text x="465" y="66" text-anchor="middle">s5</text><text x="535" y="66" text-anchor="middle">s6</text><text x="605" y="66" text-anchor="middle">s7</text>
+    <line x1="360" y1="42" x2="360" y2="80" stroke="#c00" stroke-width="2" stroke-dasharray="6,3"/>
+    <text x="220" y="44" font-family="sans-serif" font-size="11" fill="#555" text-anchor="middle">下位128bitレーン</text><text x="500" y="44" font-family="sans-serif" font-size="11" fill="#555" text-anchor="middle">上位128bitレーン</text>
+    <!-- step 1: extractf128 + addps -->
+    <g stroke="#555" fill="none">
+      <path d="M395 74 L395 84 L115 84 L115 98"/><path d="M465 74 L465 88 L185 88 L185 98"/><path d="M535 74 L535 92 L255 92 L255 98"/><path d="M605 74 L605 96 L325 96 L325 98"/>
+    </g>
+    <text x="20" y="130">xmm</text>
+    <g fill="#d4edda" stroke="#333">
+      <rect x="80" y="112" width="70" height="26"/><rect x="150" y="112" width="70" height="26"/><rect x="220" y="112" width="70" height="26"/><rect x="290" y="112" width="70" height="26"/>
+    </g>
+    <text x="115" y="130" text-anchor="middle" font-size="11">s0+s4</text><text x="185" y="130" text-anchor="middle" font-size="11">s1+s5</text><text x="255" y="130" text-anchor="middle" font-size="11">s2+s6</text><text x="325" y="130" text-anchor="middle" font-size="11">s3+s7</text>
+    <text x="380" y="130" font-family="sans-serif" font-size="11" fill="#555">① vextractf128 ＋ vaddps（レーンをまたぐのはここだけ）</text>
+    <!-- step 2: movhlps + addps -->
+    <g stroke="#555" fill="none">
+      <path d="M255 138 L255 148 L115 148 L115 162"/><path d="M325 138 L325 152 L185 152 L185 162"/>
+    </g>
+    <text x="20" y="194">xmm</text>
+    <g fill="#d4edda" stroke="#333">
+      <rect x="80" y="176" width="70" height="26"/><rect x="150" y="176" width="70" height="26"/>
+    </g>
+    <g fill="#eee" stroke="#999" stroke-dasharray="3,2">
+      <rect x="220" y="176" width="70" height="26"/><rect x="290" y="176" width="70" height="26"/>
+    </g>
+    <text x="115" y="194" text-anchor="middle" font-size="10">s0+s4+s2+s6</text><text x="185" y="194" text-anchor="middle" font-size="10">s1+s5+s3+s7</text>
+    <text x="380" y="194" font-family="sans-serif" font-size="11" fill="#555">② vmovhlps ＋ vaddps</text>
+    <!-- step 3: shuffle + addss -->
+    <g stroke="#555" fill="none">
+      <path d="M185 202 L185 212 L115 212 L115 226"/>
+    </g>
+    <text x="20" y="258">xmm</text>
+    <g fill="#d4edda" stroke="#333">
+      <rect x="80" y="240" width="70" height="26"/>
+    </g>
+    <g fill="#eee" stroke="#999" stroke-dasharray="3,2">
+      <rect x="150" y="240" width="70" height="26"/><rect x="220" y="240" width="70" height="26"/><rect x="290" y="240" width="70" height="26"/>
+    </g>
+    <text x="115" y="258" text-anchor="middle" font-size="10">総和</text>
+    <text x="380" y="258" font-family="sans-serif" font-size="11" fill="#555">③ vpermilps ＋ vaddss</text>
+  </g>
+  <text x="20" y="300" font-size="12" fill="#555">シャッフル3命令と加算3命令の計6命令。NEONのvaddvq_f32やSVEのsvaddv_f32は1つのintrinsicでここまでやる。</text>
+  <text x="20" y="318" font-size="12" fill="#555">灰色は結果を使わないレーン。</text>
+</svg>

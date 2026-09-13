@@ -45,7 +45,7 @@ SMEのビルドにはclangが必要（gcc 13はSME未対応）。
 | SVE | `aarch64-linux-gnu-gcc -O3 -march=armv8.2-a+sve -static` | `qemu-aarch64 -cpu max,sve512=on ./a.out` |
 | SME | `clang -O2 --target=aarch64-linux-gnu -march=armv9-a+sme -static` | `qemu-aarch64 -cpu max ./a.out` |
 | x86 AVX2 | `x86_64-linux-gnu-gcc -O3 -mavx2 -mfma -static` | `qemu-x86_64 -cpu max ./a.out` |
-| x86 AVX-512 | `x86_64-linux-gnu-gcc -O3 -mavx512f -mavx512bw -mavx512dq -mavx512vl -static` | `qemu-x86_64 -cpu max ./a.out` |
+| x86 AVX-512 | `x86_64-linux-gnu-gcc -O3 -mavx512f -mavx512bw -mavx512dq -mavx512vl -static` | 実行不可（QEMU 8.2のTCGはAVX-512未対応。SDEで実行する） |
 | x86 VNNI / BF16 / AMX | `x86_64-linux-gnu-gcc -O3 -mavx512vnni -mavx512bf16 -mamx-tile -mamx-bf16 -static` | 実行不可（QEMU 8.2はSIGILL） |
 | RVV | `riscv64-linux-gnu-gcc -O3 -march=rv64gcv -static` | `qemu-riscv64 -cpu rv64,v=true,vlen=256 ./a.out` |
 | RVV（実機） | K3上で `gcc -O3 -march=rv64gcv` | `taskset -c <core> ./a.out` |
@@ -93,7 +93,7 @@ sde64 -dmr -- ./a.out          # Diamond Rapids (AVX10.2 など)
 | 命令 | 結果 |
 | --- | --- |
 | x86 SSE / AVX / AVX2 / FMA | 動く |
-| x86 AVX-512 F / BW / DQ / VL / FP16 | 動く |
+| x86 AVX-512（F を含むすべて） | SIGILL。`-cpu max,+avx512f` と指定しても「TCG doesn't support requested feature」と警告される |
 | x86 AVX-512 VNNI (`VPDPBUSD`) | SIGILL |
 | x86 AVX-512 BF16 (`VDPBF16PS`) | SIGILL |
 | x86 AMX（`TILEZERO` すら） | SIGILL |
@@ -102,16 +102,9 @@ sde64 -dmr -- ./a.out          # Diamond Rapids (AVX10.2 など)
 | aarch64 i8mm (`SMMLA`) | 動く |
 | RISC-V V 1.0 | 動く |
 
-### QEMUのCPUIDはAVX-512を申告しない
+### QEMUのCPUIDとAVX-512
 
-上表の通りQEMU 8.2はAVX-512命令を実行できるが、`CPUID` ではAVX-512関連のビットを一切立てない。つまり
-
-```c
-__builtin_cpu_init();
-__builtin_cpu_supports("avx512f")   // → 0 を返す
-```
-
-であるにもかかわらず、`-mavx512f` でビルドしたZMM命令はそのまま正しく動く。実行時ディスパッチ付きのコードをQEMUで検証するとAVX-512経路が踏まれないので、検証用には機能を直接指定したバイナリを別に用意すること。本文第4.7節のコラムも参照。
+QEMU 8.2の `-cpu max` は `CPUID` でAVX2までを申告し、AVX-512関連のビットは立てない。第4章の `vecadd/x86.c` で確認した通り、AVX-512の命令（EVEXエンコーディング）を実行しようとすると最初の1命令で不正命令になる。つまり、CPUIDの申告と実際に動く命令の範囲はこの点では一致している。第4.2節のAVX-512版はビルドが通ることまでを確認しており、実行の検証はIntel SDEで行う（第4.8節のコラムも参照）。
 
 ## A.6 仮想マシンが機能ビットを隠すことがある
 
@@ -133,7 +126,7 @@ code/
 
 ```sh
 make check-native   # ネイティブ実行して参照実装と照合
-make check-x86      # AVX2 / AVX-512 を QEMU で照合。VNNI/BF16/AMX はビルドのみ
+make check-x86      # SSE / AVX2 を QEMU で照合。AVX-512 / VNNI / BF16 / AMX はビルドのみ
 make check-arm      # SVE / SME を QEMU で照合
 make check-riscv    # RVV を vlen=256 と vlen=512 の 2 通りで照合
 make check          # 上記すべて
