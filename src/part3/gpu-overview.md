@@ -55,7 +55,7 @@ fn vecadd(@builtin(global_invocation_id) gid : vec3<u32>) {
   pass.dispatchWorkgroups(Math.ceil(n / 64));   // ホスト側でこう呼ぶ
   ```
 - シェーダの本体はループ1回分の中身だけを書く。`i` はループ変数ではなく、「自分は何番目の起動なのか」を訊いて得る値である（`global_invocation_id`）。
-- `@workgroup_size(64)` は「64個ずつまとめて起動する」という指定。`n` が64の倍数でないと余分に起動されるので、`if (i < ...)` で弾いている。CPUの剰余ループに相当するものがここにある。
+- `@workgroup_size(64)` は「64個ずつまとめて起動する」という指定。`n` が64の倍数でないと余分に起動されるので、`if (i < ...)` で弾いている。CPUの端数ループに相当するものがここにある。
 - 対応関係を表にする。
 
 | CPUのループ | GPU |
@@ -64,7 +64,7 @@ fn vecadd(@builtin(global_invocation_id) gid : vec3<u32>) {
 | ループ変数 `i` | `global_invocation_id`（自分の番号を訊く） |
 | 反復回数 `n` | dispatchのサイズ（ホストが指定） |
 | ループのアンロール段数 | `workgroup_size` |
-| 剰余ループ | 範囲外を `if` で弾く |
+| 端数ループ | 範囲外を `if` で弾く |
 | 反復の順序 | 決まっていない（どの順で走るかは不定） |
 
 ### 9.2.3 何が違うのか
