@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 364" font-family="sans-serif" font-size="13">
+  <rect width="760" height="364" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">マイクロカーネルのレジスタ割り当て（コンパイラの出力から）</text>
+  <text x="40" y="60" font-size="12">AVX2 8×8（YMM 16本）</text>
+  <rect x="40" y="68" width="19" height="26" fill="#cfe2ff" stroke="#333"/>
+  <text x="49.5" y="85" font-size="9" text-anchor="middle" fill="#333">0</text>
+  <rect x="61" y="68" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="70.5" y="85" font-size="9" text-anchor="middle" fill="#333">1</text>
+  <rect x="82" y="68" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="91.5" y="85" font-size="9" text-anchor="middle" fill="#333">2</text>
+  <rect x="103" y="68" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="112.5" y="85" font-size="9" text-anchor="middle" fill="#333">3</text>
+  <rect x="124" y="68" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="133.5" y="85" font-size="9" text-anchor="middle" fill="#333">4</text>
+  <rect x="145" y="68" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="154.5" y="85" font-size="9" text-anchor="middle" fill="#333">5</text>
+  <rect x="166" y="68" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="175.5" y="85" font-size="9" text-anchor="middle" fill="#333">6</text>
+  <rect x="187" y="68" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="196.5" y="85" font-size="9" text-anchor="middle" fill="#333">7</text>
+  <rect x="208" y="68" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="217.5" y="85" font-size="9" text-anchor="middle" fill="#333">8</text>
+  <rect x="229" y="68" width="19" height="26" fill="#ffd6a5" stroke="#333"/>
+  <text x="238.5" y="85" font-size="9" text-anchor="middle" fill="#333">9</text>
+  <rect x="250" y="68" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="259.5" y="85" font-size="9" text-anchor="middle" fill="#333">10</text>
+  <rect x="271" y="68" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="280.5" y="85" font-size="9" text-anchor="middle" fill="#333">11</text>
+  <rect x="292" y="68" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="301.5" y="85" font-size="9" text-anchor="middle" fill="#333">12</text>
+  <rect x="313" y="68" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="322.5" y="85" font-size="9" text-anchor="middle" fill="#333">13</text>
+  <rect x="334" y="68" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="343.5" y="85" font-size="9" text-anchor="middle" fill="#333">14</text>
+  <rect x="355" y="68" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="364.5" y="85" font-size="9" text-anchor="middle" fill="#333">15</text>
+  <text x="40" y="138" font-size="12">AVX-512 14×32（ZMM 32本）</text>
+  <rect x="40" y="146" width="19" height="26" fill="#cfe2ff" stroke="#333"/>
+  <text x="49.5" y="163" font-size="9" text-anchor="middle" fill="#333">0</text>
+  <rect x="61" y="146" width="19" height="26" fill="#cfe2ff" stroke="#333"/>
+  <text x="70.5" y="163" font-size="9" text-anchor="middle" fill="#333">1</text>
+  <rect x="82" y="146" width="19" height="26" fill="#ffd6a5" stroke="#333"/>
+  <text x="91.5" y="163" font-size="9" text-anchor="middle" fill="#333">2</text>
+  <rect x="103" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="112.5" y="163" font-size="9" text-anchor="middle" fill="#333">3</text>
+  <rect x="124" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="133.5" y="163" font-size="9" text-anchor="middle" fill="#333">4</text>
+  <rect x="145" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="154.5" y="163" font-size="9" text-anchor="middle" fill="#333">5</text>
+  <rect x="166" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="175.5" y="163" font-size="9" text-anchor="middle" fill="#333">6</text>
+  <rect x="187" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="196.5" y="163" font-size="9" text-anchor="middle" fill="#333">7</text>
+  <rect x="208" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="217.5" y="163" font-size="9" text-anchor="middle" fill="#333">8</text>
+  <rect x="229" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="238.5" y="163" font-size="9" text-anchor="middle" fill="#333">9</text>
+  <rect x="250" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="259.5" y="163" font-size="9" text-anchor="middle" fill="#333">10</text>
+  <rect x="271" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="280.5" y="163" font-size="9" text-anchor="middle" fill="#333">11</text>
+  <rect x="292" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="301.5" y="163" font-size="9" text-anchor="middle" fill="#333">12</text>
+  <rect x="313" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="322.5" y="163" font-size="9" text-anchor="middle" fill="#333">13</text>
+  <rect x="334" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="343.5" y="163" font-size="9" text-anchor="middle" fill="#333">14</text>
+  <rect x="355" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="364.5" y="163" font-size="9" text-anchor="middle" fill="#333">15</text>
+  <rect x="376" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="385.5" y="163" font-size="9" text-anchor="middle" fill="#333">16</text>
+  <rect x="397" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="406.5" y="163" font-size="9" text-anchor="middle" fill="#333">17</text>
+  <rect x="418" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="427.5" y="163" font-size="9" text-anchor="middle" fill="#333">18</text>
+  <rect x="439" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="448.5" y="163" font-size="9" text-anchor="middle" fill="#333">19</text>
+  <rect x="460" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="469.5" y="163" font-size="9" text-anchor="middle" fill="#333">20</text>
+  <rect x="481" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="490.5" y="163" font-size="9" text-anchor="middle" fill="#333">21</text>
+  <rect x="502" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="511.5" y="163" font-size="9" text-anchor="middle" fill="#333">22</text>
+  <rect x="523" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="532.5" y="163" font-size="9" text-anchor="middle" fill="#333">23</text>
+  <rect x="544" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="553.5" y="163" font-size="9" text-anchor="middle" fill="#333">24</text>
+  <rect x="565" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="574.5" y="163" font-size="9" text-anchor="middle" fill="#333">25</text>
+  <rect x="586" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="595.5" y="163" font-size="9" text-anchor="middle" fill="#333">26</text>
+  <rect x="607" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="616.5" y="163" font-size="9" text-anchor="middle" fill="#333">27</text>
+  <rect x="628" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="637.5" y="163" font-size="9" text-anchor="middle" fill="#333">28</text>
+  <rect x="649" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="658.5" y="163" font-size="9" text-anchor="middle" fill="#333">29</text>
+  <rect x="670" y="146" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="679.5" y="163" font-size="9" text-anchor="middle" fill="#333">30</text>
+  <rect x="691" y="146" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="700.5" y="163" font-size="9" text-anchor="middle" fill="#333">31</text>
+  <text x="40" y="216" font-size="12">NEON 8×8（V 32本）</text>
+  <rect x="40" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="49.5" y="241" font-size="9" text-anchor="middle" fill="#333">0</text>
+  <rect x="61" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="70.5" y="241" font-size="9" text-anchor="middle" fill="#333">1</text>
+  <rect x="82" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="91.5" y="241" font-size="9" text-anchor="middle" fill="#333">2</text>
+  <rect x="103" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="112.5" y="241" font-size="9" text-anchor="middle" fill="#333">3</text>
+  <rect x="124" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="133.5" y="241" font-size="9" text-anchor="middle" fill="#333">4</text>
+  <rect x="145" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="154.5" y="241" font-size="9" text-anchor="middle" fill="#333">5</text>
+  <rect x="166" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="175.5" y="241" font-size="9" text-anchor="middle" fill="#333">6</text>
+  <rect x="187" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="196.5" y="241" font-size="9" text-anchor="middle" fill="#333">7</text>
+  <rect x="208" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="217.5" y="241" font-size="9" text-anchor="middle" fill="#333">8</text>
+  <rect x="229" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="238.5" y="241" font-size="9" text-anchor="middle" fill="#333">9</text>
+  <rect x="250" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="259.5" y="241" font-size="9" text-anchor="middle" fill="#333">10</text>
+  <rect x="271" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="280.5" y="241" font-size="9" text-anchor="middle" fill="#333">11</text>
+  <rect x="292" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="301.5" y="241" font-size="9" text-anchor="middle" fill="#333">12</text>
+  <rect x="313" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="322.5" y="241" font-size="9" text-anchor="middle" fill="#333">13</text>
+  <rect x="334" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="343.5" y="241" font-size="9" text-anchor="middle" fill="#333">14</text>
+  <rect x="355" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="364.5" y="241" font-size="9" text-anchor="middle" fill="#333">15</text>
+  <rect x="376" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="385.5" y="241" font-size="9" text-anchor="middle" fill="#333">16</text>
+  <rect x="397" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="406.5" y="241" font-size="9" text-anchor="middle" fill="#333">17</text>
+  <rect x="418" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="427.5" y="241" font-size="9" text-anchor="middle" fill="#333">18</text>
+  <rect x="439" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="448.5" y="241" font-size="9" text-anchor="middle" fill="#333">19</text>
+  <rect x="460" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="469.5" y="241" font-size="9" text-anchor="middle" fill="#333">20</text>
+  <rect x="481" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="490.5" y="241" font-size="9" text-anchor="middle" fill="#333">21</text>
+  <rect x="502" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="511.5" y="241" font-size="9" text-anchor="middle" fill="#333">22</text>
+  <rect x="523" y="224" width="19" height="26" fill="#d4edda" stroke="#333"/>
+  <text x="532.5" y="241" font-size="9" text-anchor="middle" fill="#333">23</text>
+  <rect x="544" y="224" width="19" height="26" fill="#cfe2ff" stroke="#333"/>
+  <text x="553.5" y="241" font-size="9" text-anchor="middle" fill="#333">24</text>
+  <rect x="565" y="224" width="19" height="26" fill="#cfe2ff" stroke="#333"/>
+  <text x="574.5" y="241" font-size="9" text-anchor="middle" fill="#333">25</text>
+  <rect x="586" y="224" width="19" height="26" fill="#ffd6a5" stroke="#333"/>
+  <text x="595.5" y="241" font-size="9" text-anchor="middle" fill="#333">26</text>
+  <rect x="607" y="224" width="19" height="26" fill="#ffd6a5" stroke="#333"/>
+  <text x="616.5" y="241" font-size="9" text-anchor="middle" fill="#333">27</text>
+  <rect x="628" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="637.5" y="241" font-size="9" text-anchor="middle" fill="#333">28</text>
+  <rect x="649" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="658.5" y="241" font-size="9" text-anchor="middle" fill="#333">29</text>
+  <rect x="670" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="679.5" y="241" font-size="9" text-anchor="middle" fill="#333">30</text>
+  <rect x="691" y="224" width="19" height="26" fill="#fff" stroke="#333"/>
+  <text x="700.5" y="241" font-size="9" text-anchor="middle" fill="#333">31</text>
+  <rect x="40" y="288" width="16" height="16" fill="#d4edda" stroke="#333"/>
+  <text x="62" y="301" font-size="12">C のアキュムレータ</text>
+  <rect x="210" y="288" width="16" height="16" fill="#cfe2ff" stroke="#333"/>
+  <text x="232" y="301" font-size="12">B の行</text>
+  <rect x="302" y="288" width="16" height="16" fill="#ffd6a5" stroke="#333"/>
+  <text x="324" y="301" font-size="12">A の要素</text>
+  <rect x="407" y="288" width="16" height="16" fill="#fff" stroke="#333"/>
+  <text x="429" y="301" font-size="12">空き</text>
+  <text x="40" y="332" font-size="12" fill="#555">数字はレジスタ番号。AVX2とAVX-512の「A の要素」はvbroadcastssで配った先、NEONはA の8要素を2本に読んだもの。</text>
+  <text x="40" y="350" font-size="12" fill="#555">NEONでv8〜v15が空いているのは、この8本の下位64bitが呼び出し先保存（callee-saved）だから。</text>
+</svg>
