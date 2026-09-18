@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
+  <rect width="760" height="330" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">レジスタブロッキング：k を 1 つ進めるたびに mr + nr 個読んで mr × nr 回の積和</text>
+  <g font-family="monospace" font-size="11">
+    <!-- A: l x m, highlight column k rows i..i+mr -->
+    <text x="60" y="58" font-family="sans-serif" font-size="12">A（l × m）</text>
+    <rect x="40" y="66" width="150" height="170" fill="#f7f7f7" stroke="#999"/>
+    <rect x="112" y="110" width="18" height="72" fill="#ffd6a5" stroke="#333"/>
+    <text x="121" y="96" text-anchor="middle" fill="#555">k</text>
+    <text x="30" y="150" text-anchor="end" fill="#555">mr</text>
+    <line x1="34" y1="110" x2="34" y2="182" stroke="#555"/>
+    <text x="216" y="146" font-size="12" fill="#c00">×</text>
+    <!-- B: m x n, highlight row k cols j..j+nr -->
+    <text x="300" y="58" font-family="sans-serif" font-size="12">B（m × n）</text>
+    <rect x="250" y="66" width="200" height="150" fill="#f7f7f7" stroke="#999"/>
+    <rect x="300" y="132" width="90" height="18" fill="#cfe2ff" stroke="#333"/>
+    <text x="345" y="60" text-anchor="middle" fill="#555" font-size="10"></text>
+    <text x="240" y="145" text-anchor="end" fill="#555">k</text>
+    <text x="345" y="232" text-anchor="middle" fill="#555">nr</text>
+    <line x1="300" y1="224" x2="390" y2="224" stroke="#555"/>
+    <text x="470" y="146" font-size="12" fill="#c00">+=</text>
+    <!-- C: l x n, highlight block -->
+    <text x="560" y="58" font-family="sans-serif" font-size="12">C（l × n）</text>
+    <rect x="510" y="66" width="200" height="170" fill="#f7f7f7" stroke="#999"/>
+    <g fill="#d4edda" stroke="#333">
+      <rect x="560" y="110" width="90" height="72"/>
+    </g>
+    <g stroke="#333" stroke-dasharray="2,2">
+      <line x1="582" y1="110" x2="582" y2="182"/><line x1="605" y1="110" x2="605" y2="182"/><line x1="627" y1="110" x2="627" y2="182"/>
+      <line x1="560" y1="128" x2="650" y2="128"/><line x1="560" y1="146" x2="650" y2="146"/><line x1="560" y1="164" x2="650" y2="164"/>
+    </g>
+    <text x="605" y="232" text-anchor="middle" fill="#555">nr</text>
+    <line x1="560" y1="224" x2="650" y2="224" stroke="#555"/>
+    <text x="722" y="150" fill="#555">mr</text>
+    <line x1="716" y1="110" x2="716" y2="182" stroke="#555"/>
+    <text x="605" y="200" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#555">レジスタに常駐</text>
+  </g>
+  <text x="20" y="268" font-size="12">読む要素：A から mr 個、B から nr 個（計 mr + nr 個、4(mr + nr) バイト）</text>
+  <text x="20" y="286" font-size="12">積和：mr × nr 回（2 mr nr FLOP）。A の各要素は nr 回、B の各要素は mr 回使われる</text>
+  <text x="20" y="304" font-size="12">演算強度：2 mr nr / 4(mr + nr) FLOP/byte。mr = nr = 8 で 2 FLOP/byte、素朴な三重ループ（0.25）の 8 倍</text>
+  <text x="20" y="322" font-size="12" fill="#555">C のブロックは k のループの間ずっとレジスタに置き、最後に 1 回だけストアする</text>
+</svg>

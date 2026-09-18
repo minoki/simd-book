@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="sans-serif" font-size="13">
+  <rect width="760" height="360" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">BLIS の 5 重ループとマイクロカーネル：外側ほど大きなブロックを、遠いメモリに</text>
+  <g font-family="monospace" font-size="12">
+    <rect x="20" y="40" width="560" height="300" fill="#fbe9e7" stroke="#333"/>
+    <text x="30" y="58">for jc（n を nc ごとに）: B の列ブロック kc × nc</text>
+    <rect x="40" y="70" width="530" height="260" fill="#fff3e0" stroke="#333"/>
+    <text x="50" y="88">for pc（m を kc ごとに）: B[pc, jc] を Bp に詰める</text>
+    <rect x="60" y="100" width="500" height="220" fill="#fffde7" stroke="#333"/>
+    <text x="70" y="118">for ic（l を mc ごとに）: A の行ブロック mc × kc を Ap に詰める</text>
+    <rect x="80" y="130" width="470" height="180" fill="#e8f5e9" stroke="#333"/>
+    <text x="90" y="148">for jr（nc を nr ごとに）: B のパネル kc × nr</text>
+    <rect x="100" y="160" width="440" height="140" fill="#e3f2fd" stroke="#333"/>
+    <text x="110" y="178">for ir（mc を mr ごとに）: A のパネル mr × kc</text>
+    <rect x="120" y="190" width="400" height="100" fill="#ede7f6" stroke="#333" stroke-width="2"/>
+    <text x="130" y="208" font-weight="bold">micro_kernel(Ap[ir], Bp[jr], C[ic+ir][jc+jr], kc)</text>
+    <text x="130" y="228">for k in 0..kc:</text>
+    <text x="130" y="246">    C[mr×nr] += Ap[k の mr 要素] ⊗ Bp[k の nr 要素]</text>
+    <text x="130" y="276" font-family="sans-serif" font-size="11" fill="#555">ここだけが intrinsics。外側 5 重ループとパッキングは移植可能な C</text>
+  </g>
+  <!-- memory hierarchy labels -->
+  <g font-size="12" fill="#555">
+    <text x="600" y="58">→ L3 / 主記憶</text>
+    <text x="600" y="88">→ L3 / L2</text>
+    <text x="600" y="118">→ L2</text>
+    <text x="600" y="148">→ L1</text>
+    <text x="600" y="178">→ L2 からストリーム</text>
+    <text x="600" y="208">→ レジスタ</text>
+  </g>
+  <text x="20" y="356" font-size="12" fill="#555">各段のブロックは、次に追い出されるまでに何回使われるか：Bp のパネルは mc/mr 回、Ap は nc/nr 回、Bp は l/mc 回</text>
+</svg>

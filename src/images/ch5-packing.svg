@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="sans-serif" font-size="13">
+  <rect width="760" height="360" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">パッキング：マイクロカーネルが先頭から順に読めるように詰め替える（mr = nr = 2 の例）</text>
+  <g font-family="monospace" font-size="11">
+    <!-- (a) A block: mc=4 x kc=3, row-major -->
+    <text x="20" y="56" font-family="sans-serif" font-size="12">（a）A のブロック（mc × kc、row-major）</text>
+    <g stroke="#333">
+      <rect x="20" y="66" width="34" height="22" fill="#ffd6a5"/><rect x="54" y="66" width="34" height="22" fill="#ffd6a5"/><rect x="88" y="66" width="34" height="22" fill="#ffd6a5"/>
+      <rect x="20" y="88" width="34" height="22" fill="#ffd6a5"/><rect x="54" y="88" width="34" height="22" fill="#ffd6a5"/><rect x="88" y="88" width="34" height="22" fill="#ffd6a5"/>
+      <rect x="20" y="110" width="34" height="22" fill="#ffe8cc"/><rect x="54" y="110" width="34" height="22" fill="#ffe8cc"/><rect x="88" y="110" width="34" height="22" fill="#ffe8cc"/>
+      <rect x="20" y="132" width="34" height="22" fill="#ffe8cc"/><rect x="54" y="132" width="34" height="22" fill="#ffe8cc"/><rect x="88" y="132" width="34" height="22" fill="#ffe8cc"/>
+    </g>
+    <text x="37" y="81" text-anchor="middle">a00</text><text x="71" y="81" text-anchor="middle">a01</text><text x="105" y="81" text-anchor="middle">a02</text>
+    <text x="37" y="103" text-anchor="middle">a10</text><text x="71" y="103" text-anchor="middle">a11</text><text x="105" y="103" text-anchor="middle">a12</text>
+    <text x="37" y="125" text-anchor="middle">a20</text><text x="71" y="125" text-anchor="middle">a21</text><text x="105" y="125" text-anchor="middle">a22</text>
+    <text x="37" y="147" text-anchor="middle">a30</text><text x="71" y="147" text-anchor="middle">a31</text><text x="105" y="147" text-anchor="middle">a32</text>
+    <text x="130" y="92" fill="#555" font-size="10">パネル0（mr行）</text>
+    <text x="130" y="136" fill="#555" font-size="10">パネル1</text>
+    <text x="71" y="166" text-anchor="middle" fill="#555" font-size="10">k →</text>
+    <!-- arrow -->
+    <text x="240" y="110" font-size="18" fill="#555">→</text>
+    <!-- packed A -->
+    <text x="280" y="56" font-family="sans-serif" font-size="12">Ap：k を進めるたび mr 要素が連続</text>
+    <g stroke="#333">
+      <rect x="280" y="66" width="34" height="22" fill="#ffd6a5"/><rect x="314" y="66" width="34" height="22" fill="#ffd6a5"/><rect x="348" y="66" width="34" height="22" fill="#ffd6a5"/><rect x="382" y="66" width="34" height="22" fill="#ffd6a5"/><rect x="416" y="66" width="34" height="22" fill="#ffd6a5"/><rect x="450" y="66" width="34" height="22" fill="#ffd6a5"/>
+      <rect x="484" y="66" width="34" height="22" fill="#ffe8cc"/><rect x="518" y="66" width="34" height="22" fill="#ffe8cc"/><rect x="552" y="66" width="34" height="22" fill="#ffe8cc"/><rect x="586" y="66" width="34" height="22" fill="#ffe8cc"/><rect x="620" y="66" width="34" height="22" fill="#ffe8cc"/><rect x="654" y="66" width="34" height="22" fill="#ffe8cc"/>
+    </g>
+    <text x="297" y="81" text-anchor="middle">a00</text><text x="331" y="81" text-anchor="middle">a10</text><text x="365" y="81" text-anchor="middle">a01</text><text x="399" y="81" text-anchor="middle">a11</text><text x="433" y="81" text-anchor="middle">a02</text><text x="467" y="81" text-anchor="middle">a12</text>
+    <text x="501" y="81" text-anchor="middle">a20</text><text x="535" y="81" text-anchor="middle">a30</text><text x="569" y="81" text-anchor="middle">a21</text><text x="603" y="81" text-anchor="middle">a31</text><text x="637" y="81" text-anchor="middle">a22</text><text x="671" y="81" text-anchor="middle">a32</text>
+    <g stroke="#555" fill="none"><path d="M280 94 L280 100 L348 100 L348 94"/><path d="M348 94 L348 100 L416 100 L416 94"/><path d="M416 94 L416 100 L484 100 L484 94"/></g>
+    <text x="314" y="112" text-anchor="middle" fill="#555" font-size="10">k=0</text><text x="382" y="112" text-anchor="middle" fill="#555" font-size="10">k=1</text><text x="450" y="112" text-anchor="middle" fill="#555" font-size="10">k=2</text>
+    <text x="382" y="130" text-anchor="middle" fill="#555" font-size="10">パネル0</text><text x="586" y="130" text-anchor="middle" fill="#555" font-size="10">パネル1</text>
+
+    <!-- (b) B block: kc=3 x nc=4 -->
+    <text x="20" y="206" font-family="sans-serif" font-size="12">（b）B のブロック（kc × nc、row-major）</text>
+    <g stroke="#333">
+      <rect x="20" y="216" width="34" height="22" fill="#cfe2ff"/><rect x="54" y="216" width="34" height="22" fill="#cfe2ff"/><rect x="88" y="216" width="34" height="22" fill="#e3f0ff"/><rect x="122" y="216" width="34" height="22" fill="#e3f0ff"/>
+      <rect x="20" y="238" width="34" height="22" fill="#cfe2ff"/><rect x="54" y="238" width="34" height="22" fill="#cfe2ff"/><rect x="88" y="238" width="34" height="22" fill="#e3f0ff"/><rect x="122" y="238" width="34" height="22" fill="#e3f0ff"/>
+      <rect x="20" y="260" width="34" height="22" fill="#cfe2ff"/><rect x="54" y="260" width="34" height="22" fill="#cfe2ff"/><rect x="88" y="260" width="34" height="22" fill="#e3f0ff"/><rect x="122" y="260" width="34" height="22" fill="#e3f0ff"/>
+    </g>
+    <text x="37" y="231" text-anchor="middle">b00</text><text x="71" y="231" text-anchor="middle">b01</text><text x="105" y="231" text-anchor="middle">b02</text><text x="139" y="231" text-anchor="middle">b03</text>
+    <text x="37" y="253" text-anchor="middle">b10</text><text x="71" y="253" text-anchor="middle">b11</text><text x="105" y="253" text-anchor="middle">b12</text><text x="139" y="253" text-anchor="middle">b13</text>
+    <text x="37" y="275" text-anchor="middle">b20</text><text x="71" y="275" text-anchor="middle">b21</text><text x="105" y="275" text-anchor="middle">b22</text><text x="139" y="275" text-anchor="middle">b23</text>
+    <text x="54" y="296" text-anchor="middle" fill="#555" font-size="10">パネル0（nr列）</text><text x="122" y="296" text-anchor="middle" fill="#555" font-size="10">パネル1</text>
+    <text x="10" y="253" fill="#555" font-size="10" text-anchor="end">k</text>
+    <text x="240" y="256" font-size="18" fill="#555">→</text>
+    <!-- packed B -->
+    <text x="280" y="206" font-family="sans-serif" font-size="12">Bp：k を進めるたび nr 要素が連続</text>
+    <g stroke="#333">
+      <rect x="280" y="216" width="34" height="22" fill="#cfe2ff"/><rect x="314" y="216" width="34" height="22" fill="#cfe2ff"/><rect x="348" y="216" width="34" height="22" fill="#cfe2ff"/><rect x="382" y="216" width="34" height="22" fill="#cfe2ff"/><rect x="416" y="216" width="34" height="22" fill="#cfe2ff"/><rect x="450" y="216" width="34" height="22" fill="#cfe2ff"/>
+      <rect x="484" y="216" width="34" height="22" fill="#e3f0ff"/><rect x="518" y="216" width="34" height="22" fill="#e3f0ff"/><rect x="552" y="216" width="34" height="22" fill="#e3f0ff"/><rect x="586" y="216" width="34" height="22" fill="#e3f0ff"/><rect x="620" y="216" width="34" height="22" fill="#e3f0ff"/><rect x="654" y="216" width="34" height="22" fill="#e3f0ff"/>
+    </g>
+    <text x="297" y="231" text-anchor="middle">b00</text><text x="331" y="231" text-anchor="middle">b01</text><text x="365" y="231" text-anchor="middle">b10</text><text x="399" y="231" text-anchor="middle">b11</text><text x="433" y="231" text-anchor="middle">b20</text><text x="467" y="231" text-anchor="middle">b21</text>
+    <text x="501" y="231" text-anchor="middle">b02</text><text x="535" y="231" text-anchor="middle">b03</text><text x="569" y="231" text-anchor="middle">b12</text><text x="603" y="231" text-anchor="middle">b13</text><text x="637" y="231" text-anchor="middle">b22</text><text x="671" y="231" text-anchor="middle">b23</text>
+    <g stroke="#555" fill="none"><path d="M280 244 L280 250 L348 250 L348 244"/><path d="M348 244 L348 250 L416 250 L416 244"/><path d="M416 244 L416 250 L484 250 L484 244"/></g>
+    <text x="314" y="262" text-anchor="middle" fill="#555" font-size="10">k=0</text><text x="382" y="262" text-anchor="middle" fill="#555" font-size="10">k=1</text><text x="450" y="262" text-anchor="middle" fill="#555" font-size="10">k=2</text>
+    <text x="382" y="280" text-anchor="middle" fill="#555" font-size="10">パネル0</text><text x="586" y="280" text-anchor="middle" fill="#555" font-size="10">パネル1</text>
+  </g>
+  <text x="20" y="326" font-size="12" fill="#555">マイクロカーネルは Ap のパネルと Bp のパネルを先頭から順に読むだけ。k ごとに mr 要素と nr 要素の外積を C のブロックに足す。</text>
+  <text x="20" y="344" font-size="12" fill="#555">端数はここで 0 を詰めて吸収する（5.9 節）。元の行列が row-major か column-major かは、詰め替えの中に閉じ込められる。</text>
+</svg>

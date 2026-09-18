@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
+  <rect width="760" height="330" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">3×4の行列をメモリに置く3つの方法</text>
+  <g font-family="monospace" font-size="11">
+    <!-- matrix -->
+    <text x="20" y="60" font-family="sans-serif" font-size="12">行列 a[3][4]</text>
+    <g stroke="#333">
+      <rect x="20" y="68" width="34" height="24" fill="#ffd6a5"/><rect x="54" y="68" width="34" height="24" fill="#ffd6a5"/><rect x="88" y="68" width="34" height="24" fill="#ffd6a5"/><rect x="122" y="68" width="34" height="24" fill="#ffd6a5"/>
+      <rect x="20" y="92" width="34" height="24" fill="#cfe2ff"/><rect x="54" y="92" width="34" height="24" fill="#cfe2ff"/><rect x="88" y="92" width="34" height="24" fill="#cfe2ff"/><rect x="122" y="92" width="34" height="24" fill="#cfe2ff"/>
+      <rect x="20" y="116" width="34" height="24" fill="#d4edda"/><rect x="54" y="116" width="34" height="24" fill="#d4edda"/><rect x="88" y="116" width="34" height="24" fill="#d4edda"/><rect x="122" y="116" width="34" height="24" fill="#d4edda"/>
+    </g>
+    <text x="37" y="84" text-anchor="middle">00</text><text x="71" y="84" text-anchor="middle">01</text><text x="105" y="84" text-anchor="middle">02</text><text x="139" y="84" text-anchor="middle">03</text>
+    <text x="37" y="108" text-anchor="middle">10</text><text x="71" y="108" text-anchor="middle">11</text><text x="105" y="108" text-anchor="middle">12</text><text x="139" y="108" text-anchor="middle">13</text>
+    <text x="37" y="132" text-anchor="middle">20</text><text x="71" y="132" text-anchor="middle">21</text><text x="105" y="132" text-anchor="middle">22</text><text x="139" y="132" text-anchor="middle">23</text>
+    <!-- (a) row-major strip -->
+    <text x="200" y="60" font-family="sans-serif" font-size="12">（a）row-major：行が連続</text>
+    <g stroke="#333">
+      <rect x="200" y="68" width="34" height="24" fill="#ffd6a5"/><rect x="234" y="68" width="34" height="24" fill="#ffd6a5"/><rect x="268" y="68" width="34" height="24" fill="#ffd6a5"/><rect x="302" y="68" width="34" height="24" fill="#ffd6a5"/>
+      <rect x="336" y="68" width="34" height="24" fill="#cfe2ff"/><rect x="370" y="68" width="34" height="24" fill="#cfe2ff"/><rect x="404" y="68" width="34" height="24" fill="#cfe2ff"/><rect x="438" y="68" width="34" height="24" fill="#cfe2ff"/>
+      <rect x="472" y="68" width="34" height="24" fill="#d4edda"/><rect x="506" y="68" width="34" height="24" fill="#d4edda"/><rect x="540" y="68" width="34" height="24" fill="#d4edda"/><rect x="574" y="68" width="34" height="24" fill="#d4edda"/>
+    </g>
+    <text x="217" y="84" text-anchor="middle">00</text><text x="251" y="84" text-anchor="middle">01</text><text x="285" y="84" text-anchor="middle">02</text><text x="319" y="84" text-anchor="middle">03</text>
+    <text x="353" y="84" text-anchor="middle">10</text><text x="387" y="84" text-anchor="middle">11</text><text x="421" y="84" text-anchor="middle">12</text><text x="455" y="84" text-anchor="middle">13</text>
+    <text x="489" y="84" text-anchor="middle">20</text><text x="523" y="84" text-anchor="middle">21</text><text x="557" y="84" text-anchor="middle">22</text><text x="591" y="84" text-anchor="middle">23</text>
+    <text x="200" y="106" fill="#555" font-size="10">offset 0</text><text x="336" y="106" fill="#555" font-size="10">16</text><text x="472" y="106" fill="#555" font-size="10">32</text><text x="608" y="106" fill="#555" font-size="10" text-anchor="end">44</text>
+    <!-- (b) column-major strip -->
+    <text x="200" y="140" font-family="sans-serif" font-size="12">（b）column-major：列が連続</text>
+    <g stroke="#333">
+      <rect x="200" y="148" width="34" height="24" fill="#ffd6a5"/><rect x="234" y="148" width="34" height="24" fill="#cfe2ff"/><rect x="268" y="148" width="34" height="24" fill="#d4edda"/>
+      <rect x="302" y="148" width="34" height="24" fill="#ffd6a5"/><rect x="336" y="148" width="34" height="24" fill="#cfe2ff"/><rect x="370" y="148" width="34" height="24" fill="#d4edda"/>
+      <rect x="404" y="148" width="34" height="24" fill="#ffd6a5"/><rect x="438" y="148" width="34" height="24" fill="#cfe2ff"/><rect x="472" y="148" width="34" height="24" fill="#d4edda"/>
+      <rect x="506" y="148" width="34" height="24" fill="#ffd6a5"/><rect x="540" y="148" width="34" height="24" fill="#cfe2ff"/><rect x="574" y="148" width="34" height="24" fill="#d4edda"/>
+    </g>
+    <text x="217" y="164" text-anchor="middle">00</text><text x="251" y="164" text-anchor="middle">10</text><text x="285" y="164" text-anchor="middle">20</text>
+    <text x="319" y="164" text-anchor="middle">01</text><text x="353" y="164" text-anchor="middle">11</text><text x="387" y="164" text-anchor="middle">21</text>
+    <text x="421" y="164" text-anchor="middle">02</text><text x="455" y="164" text-anchor="middle">12</text><text x="489" y="164" text-anchor="middle">22</text>
+    <text x="523" y="164" text-anchor="middle">03</text><text x="557" y="164" text-anchor="middle">13</text><text x="591" y="164" text-anchor="middle">23</text>
+    <text x="200" y="186" fill="#555" font-size="10">offset 0</text><text x="302" y="186" fill="#555" font-size="10">12</text><text x="404" y="186" fill="#555" font-size="10">24</text><text x="506" y="186" fill="#555" font-size="10">36</text>
+    <!-- (c) pointer array -->
+    <text x="200" y="222" font-family="sans-serif" font-size="12">（c）float **：ポインタの配列。行はどこにあってもよい</text>
+    <g stroke="#333">
+      <rect x="200" y="230" width="44" height="24" fill="#eee"/><rect x="244" y="230" width="44" height="24" fill="#eee"/><rect x="288" y="230" width="44" height="24" fill="#eee"/>
+    </g>
+    <text x="222" y="246" text-anchor="middle">p[0]</text><text x="266" y="246" text-anchor="middle">p[1]</text><text x="310" y="246" text-anchor="middle">p[2]</text>
+    <g stroke="#333">
+      <rect x="380" y="270" width="34" height="24" fill="#ffd6a5"/><rect x="414" y="270" width="34" height="24" fill="#ffd6a5"/><rect x="448" y="270" width="34" height="24" fill="#ffd6a5"/><rect x="482" y="270" width="34" height="24" fill="#ffd6a5"/>
+      <rect x="600" y="230" width="34" height="24" fill="#cfe2ff"/><rect x="634" y="230" width="34" height="24" fill="#cfe2ff"/><rect x="668" y="230" width="34" height="24" fill="#cfe2ff"/><rect x="702" y="230" width="34" height="24" fill="#cfe2ff"/>
+      <rect x="560" y="296" width="34" height="24" fill="#d4edda"/><rect x="594" y="296" width="34" height="24" fill="#d4edda"/><rect x="628" y="296" width="34" height="24" fill="#d4edda"/><rect x="662" y="296" width="34" height="24" fill="#d4edda"/>
+    </g>
+    <g stroke="#555" fill="none">
+      <path d="M222 254 L222 282 L378 282"/>
+      <path d="M266 254 L266 262 L560 262 L560 242 L598 242"/>
+      <path d="M310 254 L310 308 L558 308"/>
+    </g>
+    <text x="397" y="286" text-anchor="middle" font-size="10">00</text><text x="431" y="286" text-anchor="middle" font-size="10">01</text><text x="465" y="286" text-anchor="middle" font-size="10">02</text><text x="499" y="286" text-anchor="middle" font-size="10">03</text>
+    <text x="617" y="246" text-anchor="middle" font-size="10">10</text><text x="651" y="246" text-anchor="middle" font-size="10">11</text><text x="685" y="246" text-anchor="middle" font-size="10">12</text><text x="719" y="246" text-anchor="middle" font-size="10">13</text>
+    <text x="577" y="312" text-anchor="middle" font-size="10">20</text><text x="611" y="312" text-anchor="middle" font-size="10">21</text><text x="645" y="312" text-anchor="middle" font-size="10">22</text><text x="679" y="312" text-anchor="middle" font-size="10">23</text>
+  </g>
+</svg>

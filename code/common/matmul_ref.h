@@ -21,7 +21,9 @@ void fill_random(size_t count, float p[count], uint32_t seed);
 /* 完全一致の検査。fill_small_int の入力に対してはこれが通るべき。 */
 int exactly_equal(size_t count, const float got[count], const float ref[count]);
 
-/* 相対誤差の最大値。tolerance との比較は呼び出し側で行う。 */
+/* 誤差の最大値を、参照値の最大絶対値で正規化したもの。tolerance との比較は呼び出し側で行う。
+   要素ごとの相対誤差にしないのは、打ち消しで 0 に近くなった要素の相対誤差が
+   意味を持たないため (第5.2.1節)。 */
 double max_relative_error(size_t count, const float got[count], const float ref[count]);
 
 #endif

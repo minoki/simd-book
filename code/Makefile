@@ -51,7 +51,9 @@ ifeq ($(shell uname -m),aarch64)
 	$(CC_NATIVE) $(OPT) vecadd/hsum.c -o $(BIN)/hsum_neon && $(BIN)/hsum_neon
 	$(CC_NATIVE) $(OPT) -fopenmp-simd vecadd/sum.c common/bench.c -lm -o $(BIN)/sum_neon && $(BIN)/sum_neon
 endif
-	@echo "TODO: matmul/layout_demo.c matmul/scalar.c matmul/autovec.c matmul/neon.c"
+	$(CC_NATIVE) $(OPT) matmul/layout_demo.c -o $(BIN)/layout_demo && $(BIN)/layout_demo
+	$(CC_NATIVE) $(OPT) matmul/check_demo.c common/matmul_ref.c -lm -o $(BIN)/check_demo && $(BIN)/check_demo
+	@echo "TODO: matmul/scalar.c matmul/autovec.c matmul/neon.c"
 	@echo "TODO: autovec.c は $(NOVEC_GCC) 付き / 無しの両方を測る"
 	@echo "TODO: lowprec/neon_dot.c lowprec/neon_mmla.c lowprec/neon_bfmmla.c"
 
