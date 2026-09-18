@@ -41,10 +41,11 @@ static void ukernel_avx512_14x32(size_t kc, const float *restrict ap,
 
 static const struct ukernel uk = { .mr = 14, .nr = 32, .fn = ukernel_avx512_14x32 };
 
-static void matmul_avx512(size_t l, size_t m, size_t n,
-                          float c[restrict l][n],
-                          const float a[restrict l][m],
-                          const float b[restrict m][n])
+/* 第7章の比較でも使うので static にしない */
+void matmul_avx512(size_t l, size_t m, size_t n,
+                   float c[restrict l][n],
+                   const float a[restrict l][m],
+                   const float b[restrict m][n])
 {
     matmul_blis(&uk, l, m, n, c, a, b);
 }

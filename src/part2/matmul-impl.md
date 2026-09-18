@@ -272,7 +272,7 @@ $ qemu-x86_64 -cpu max ./matmul_avx2
 # check avx2_8x8                 OK
 ```
 
-AVX-512版はビルドまでです。QEMU 8.2で実行すると最初のEVEX命令で不正命令になります（付録A.5）。検証にはIntel SDEを使います。
+AVX-512版はビルドまでです。QEMU 8.2で実行すると最初のEVEX命令で不正命令になります（付録A.5）。命令の意味をCで書いた代用品を使ってパッキングと添字の正しさだけは確かめましたが（第7.2節）、命令そのものの検証にはIntel SDEを使います。
 
 ```sh
 sde64 -icx -- ./matmul_avx512       # Ice Lake として実行

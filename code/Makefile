@@ -38,6 +38,15 @@ MATMUL_OPT    := $(OPT) -Wno-unknown-pragmas
 buildflags     = -DBUILD_FLAGS='"$(strip $(1))"'
 BENCH_SIZES   ?= 256 512 1024 2048
 
+# 低精度・行列命令（第7章）
+LOWPREC_COMMON := lowprec/bench_lowprec.c lowprec/framework_lp.c common/matmul_ref.c common/bench.c -lm
+LOWPREC_NEON   := lowprec/neon_impls.c lowprec/neon_dot.c lowprec/neon_mmla.c lowprec/neon_bf16.c \
+                  matmul/neon.c matmul/framework.c
+LOWPREC_X86    := lowprec/x86_impls.c lowprec/x86_vnni.c lowprec/x86_bf16.c \
+                  matmul/x86_avx512.c matmul/framework.c
+LOWPREC_ARCH   := -march=armv8.6-a     # dotprod, i8mm, bf16 を含む
+X86_LP_FLAGS   := -mavx512f -mavx512vnni -mavx512bf16
+
 .PHONY: all check check-native check-x86 check-arm check-riscv \
         bench bench-neon bench-sme bench-x86 bench-rvv bench-ime \
         bench-metal bench-opencl bench-vulkan \
@@ -65,7 +74,14 @@ endif
 ifeq ($(shell uname -m),aarch64)
 	$(CLANG) $(MATMUL_OPT) matmul/neon.c $(MATMUL_COMMON) -o $(BIN)/matmul_neon && $(BIN)/matmul_neon
 endif
-	@echo "TODO: lowprec/neon_dot.c lowprec/neon_mmla.c lowprec/neon_bfmmla.c"
+ifeq ($(shell uname -m),aarch64)
+	# 第7.4節。/proc/cpuinfo に i8mm が出なくても SMMLA は動く（付録 A.6）
+	$(CLANG) $(MATMUL_OPT) $(LOWPREC_ARCH) $(LOWPREC_NEON) $(LOWPREC_COMMON) -o $(BIN)/lowprec_neon && $(BIN)/lowprec_neon
+endif
+	# 第7.2・7.3節の x86 カーネルと第7.5節の IME カーネルの論理を、命令の意味を C で書いたもので確かめる。
+	# 命令そのものの検証ではない（x86 は SDE か実機、IME は K3 の実機で）
+	$(CC_NATIVE) $(MATMUL_OPT) -I lowprec/emul $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86_emul && $(BIN)/lowprec_x86_emul
+	$(CC_NATIVE) $(MATMUL_OPT) -DIME_SIMULATE lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime_sim && $(BIN)/lowprec_ime_sim
 
 # --- x86: AVX2 / AVX-512 は QEMU で照合。VNNI/BF16/AMX はビルドのみ ---
 check-x86: $(BIN)
@@ -79,7 +95,9 @@ check-x86: $(BIN)
 	$(CC_X86) $(MATMUL_OPT) $(AVX2_FLAGS) -static matmul/x86_avx2.c $(MATMUL_COMMON) -o $(BIN)/matmul_avx2 && $(QEMU_X86) $(BIN)/matmul_avx2
 	# AVX-512 はビルドだけ。検証は $(SDE) -- $(BIN)/matmul_avx512 で（付録 A.4）
 	$(CC_X86) $(MATMUL_OPT) -mavx512f -static matmul/x86_avx512.c $(MATMUL_COMMON) -o $(BIN)/matmul_avx512
-	@echo "TODO: build-only with $(NOEXEC_FLAGS) (QEMU 8.2 では SIGILL。検証は sde64 -spr で)"
+	# VNNI / BF16 はビルドだけ。検証は $(SDE) -- $(BIN)/lowprec_x86 で（付録 A.4）
+	$(CC_X86) $(MATMUL_OPT) $(X86_LP_FLAGS) -static $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86
+	@echo "TODO: build-only with -mamx-tile -mamx-bf16 -mamx-int8 (第8章)"
 
 # --- Arm: SVE は sve512=on、SME は clang でビルドして QEMU 実行 ---
 check-arm: $(BIN)
@@ -104,6 +122,8 @@ check-riscv: $(BIN)
 	$(CC_RISCV) $(MATMUL_OPT) -march=rv64gcv -static matmul/rvv.c $(MATMUL_COMMON) -o $(BIN)/matmul_rvv
 	$(QEMU_RISCV) $(BIN)/matmul_rvv
 	$(QEMU_RISCV512) $(BIN)/matmul_rvv
+	# SpacemiT IME はビルドだけ（QEMU は smt.vmadot を知らない）。検証は K3 の A100 コアで
+	$(CC_RISCV) $(MATMUL_OPT) -march=rv64gcv -static lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime
 
 check: check-native check-x86 check-arm check-riscv
 
@@ -141,7 +161,12 @@ ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
 	    matmul/openblas.c $(MATMUL_COMMON) `pkg-config --libs openblas` -o $(BIN)/matmul_openblas && \
 	    OPENBLAS_NUM_THREADS=1 $(BIN)/matmul_openblas $(BENCH_SIZES)
 endif
-	@echo "TODO: dotprod / i8mm / bf16 (第7章)"
+ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
+	# 第7.4節：SDOT / SMMLA / BFDOT / BFMMLA を第6章の f32 版と並べる
+	$(CLANG) $(MATMUL_OPT) $(LOWPREC_ARCH) $(call buildflags,$(CLANG) $(MATMUL_OPT) $(LOWPREC_ARCH)) \
+	    $(LOWPREC_NEON) $(LOWPREC_COMMON) -o $(BIN)/lowprec_neon
+	$(BIN)/lowprec_neon $(BENCH_SIZES)
+endif
 
 bench-sme:
 	@echo "TODO: SME 対応の実機で測る。macOS では -march=armv8-a+sme"
@@ -156,7 +181,15 @@ ifeq ($(shell uname -m),x86_64)
 	        matmul/x86_avx512.c $(MATMUL_COMMON) -o $(BIN)/matmul_avx512 && $(BIN)/matmul_avx512 $(BENCH_SIZES); \
 	fi
 endif
-	@echo "TODO: VNNI / BF16 (第7章)"
+ifeq ($(shell uname -m),x86_64)
+	# 第7.2・7.3節。CPU が持っている拡張の実装だけを測る
+	if grep -qw avx512f /proc/cpuinfo; then \
+	    $(CC_NATIVE) $(MATMUL_OPT) $(X86_LP_FLAGS) $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86 && \
+	    $(BIN)/lowprec_x86 -f f32 $(BENCH_SIZES); \
+	    if grep -qw avx512_vnni /proc/cpuinfo; then $(BIN)/lowprec_x86 -f vnni $(BENCH_SIZES); fi; \
+	    if grep -qw avx512_bf16 /proc/cpuinfo; then $(BIN)/lowprec_x86 -f bf16 $(BENCH_SIZES); fi; \
+	fi
+endif
 
 # 第6.6節。SpacemiT K3 の上で走らせる。RVV_CORES に X100 と A100 のコア番号を 1 つずつ与える
 # （対応は付録 A.3 の手順で調べる）。出力の VLMAX で、狙ったコアで走ったかを確かめる
@@ -168,8 +201,14 @@ ifeq ($(shell uname -m),riscv64)
 	for c in $(RVV_CORES); do taskset -c $$c $(BIN)/matmul_rvv $(BENCH_SIZES); done
 endif
 
-bench-ime:
-	@echo "TODO: SpacemiT IME を A100 コアで測る"
+# 第7.5節。K3 の A100 コアで走らせる。IME_CORE に A100 のコア番号を与える（付録 A.3）
+IME_CORE ?= 0
+bench-ime: $(BIN)
+ifeq ($(shell uname -m),riscv64)
+	$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv) \
+	    lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime
+	taskset -c $(IME_CORE) $(BIN)/lowprec_ime $(BENCH_SIZES)
+endif
 
 bench-metal:
 	@echo "TODO: macOS で Metal 版を測る"

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 396" font-family="sans-serif" font-size="13">
+  <rect width="760" height="396" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">命令ごとの行列乗算の性能（n=2048、1スレッド、clang 21、M4 Pro 上の仮想マシン）</text>
+  <text x="740" y="52" font-size="11" fill="#555" text-anchor="end">誤差（n=1024）</text>
+  <g stroke="#ddd">
+    <line x1="304.5" y1="58" x2="304.5" y2="302"/>
+    <line x1="379.1" y1="58" x2="379.1" y2="302"/>
+    <line x1="453.6" y1="58" x2="453.6" y2="302"/>
+    <line x1="528.2" y1="58" x2="528.2" y2="302"/>
+    <line x1="602.7" y1="58" x2="602.7" y2="302"/>
+  </g>
+  <g font-size="11" fill="#555" text-anchor="middle">
+    <text x="230.0" y="318">0</text>
+    <text x="304.5" y="318">100</text>
+    <text x="379.1" y="318">200</text>
+    <text x="453.6" y="318">300</text>
+    <text x="528.2" y="318">400</text>
+    <text x="602.7" y="318">500</text>
+  </g>
+  <text x="435.0" y="334" font-size="11" fill="#555" text-anchor="middle">GFLOP/s（整数は GOPS。積和を 2 演算と数える）</text>
+  <text x="222" y="82.0" text-anchor="end" font-size="12">f32：FMLA 8×8（第6章）</text>
+  <rect x="230" y="64" width="78.9" height="28" fill="#cfe2ff" stroke="#333"/>
+  <line x1="323.2" y1="60" x2="323.2" y2="96" stroke="#c00" stroke-width="2"/>
+  <text x="331.2" y="82.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">106（85％）</text>
+  <text x="740" y="82.0" font-size="11" text-anchor="end">1.2e-6</text>
+  <text x="222" y="124.0" text-anchor="end" font-size="12">int8：SDOT 8×12</text>
+  <rect x="230" y="106" width="307.6" height="28" fill="#fff3cd" stroke="#333"/>
+  <line x1="602.0" y1="102" x2="602.0" y2="138" stroke="#c00" stroke-width="2"/>
+  <text x="610.0" y="124.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">413（83％）</text>
+  <text x="740" y="124.0" font-size="11" text-anchor="end">5.6e-3</text>
+  <text x="222" y="166.0" text-anchor="end" font-size="12">int8：SMMLA 8×8</text>
+  <rect x="230" y="148" width="308.5" height="28" fill="#fff3cd" stroke="#333"/>
+  <line x1="602.0" y1="144" x2="602.0" y2="180" stroke="#c00" stroke-width="2"/>
+  <text x="610.0" y="166.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">414（83％）</text>
+  <text x="740" y="166.0" font-size="11" text-anchor="end">5.6e-3</text>
+  <text x="222" y="208.0" text-anchor="end" font-size="12">int8：SMMLA 8×12</text>
+  <rect x="230" y="190" width="317.5" height="28" fill="#fff3cd" stroke="#333"/>
+  <line x1="602.0" y1="186" x2="602.0" y2="222" stroke="#c00" stroke-width="2"/>
+  <text x="610.0" y="208.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">426（85％）</text>
+  <text x="740" y="208.0" font-size="11" text-anchor="end">5.6e-3</text>
+  <text x="222" y="250.0" text-anchor="end" font-size="12">bf16：BFDOT 8×12</text>
+  <rect x="230" y="232" width="41.7" height="28" fill="#d4edda" stroke="#333"/>
+  <line x1="276.2" y1="228" x2="276.2" y2="264" stroke="#c00" stroke-width="2"/>
+  <text x="284.2" y="250.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">56（90％）</text>
+  <text x="740" y="250.0" font-size="11" text-anchor="end">1.9e-3</text>
+  <text x="222" y="292.0" text-anchor="end" font-size="12">bf16：BFMMLA 8×8</text>
+  <rect x="230" y="274" width="45.3" height="28" fill="#d4edda" stroke="#333"/>
+  <line x1="276.2" y1="270" x2="276.2" y2="306" stroke="#c00" stroke-width="2"/>
+  <text x="284.2" y="292.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">61（98％）</text>
+  <text x="740" y="292.0" font-size="11" text-anchor="end">1.9e-3</text>
+  <text x="20" y="368" font-size="12" fill="#555">赤い縦線は各命令の理論ピーク（3.9 GHz、表7-5の発行数から計算）。括弧内はそれに対する到達率。</text>
+  <text x="20" y="386" font-size="12" fill="#555">誤差は [-1, 1) の乱数入力で f32 の参照実装と比べたもの。int8 は入力を 127 倍して丸めた量子化の誤差を含む。</text>
+</svg>

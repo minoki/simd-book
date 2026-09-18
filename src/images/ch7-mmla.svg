@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
+  <rect width="760" height="330" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">SMMLA Vd.4S, Vn.16B, Vm.16B：2 × 8 と 8 × 2 の積を 2 × 2 に足す</text>
+  <text x="140" y="79" text-anchor="end" font-size="12">Vn（A の 2 行）</text>
+  <rect x="150" y="60" width="24" height="28" fill="#ffd6a5" stroke="#333"/>
+  <text x="162.0" y="78" text-anchor="middle" font-size="9">a00</text>
+  <rect x="176" y="60" width="24" height="28" fill="#ffd6a5" stroke="#333"/>
+  <text x="188.0" y="78" text-anchor="middle" font-size="9">a01</text>
+  <rect x="202" y="60" width="24" height="28" fill="#ffd6a5" stroke="#333"/>
+  <text x="214.0" y="78" text-anchor="middle" font-size="9">a02</text>
+  <rect x="228" y="60" width="24" height="28" fill="#ffd6a5" stroke="#333"/>
+  <text x="240.0" y="78" text-anchor="middle" font-size="9">a03</text>
+  <rect x="254" y="60" width="24" height="28" fill="#ffd6a5" stroke="#333"/>
+  <text x="266.0" y="78" text-anchor="middle" font-size="9">a04</text>
+  <rect x="280" y="60" width="24" height="28" fill="#ffd6a5" stroke="#333"/>
+  <text x="292.0" y="78" text-anchor="middle" font-size="9">a05</text>
+  <rect x="306" y="60" width="24" height="28" fill="#ffd6a5" stroke="#333"/>
+  <text x="318.0" y="78" text-anchor="middle" font-size="9">a06</text>
+  <rect x="332" y="60" width="24" height="28" fill="#ffd6a5" stroke="#333"/>
+  <text x="344.0" y="78" text-anchor="middle" font-size="9">a07</text>
+  <rect x="358" y="60" width="24" height="28" fill="#ffb566" stroke="#333"/>
+  <text x="370.0" y="78" text-anchor="middle" font-size="9">a10</text>
+  <rect x="384" y="60" width="24" height="28" fill="#ffb566" stroke="#333"/>
+  <text x="396.0" y="78" text-anchor="middle" font-size="9">a11</text>
+  <rect x="410" y="60" width="24" height="28" fill="#ffb566" stroke="#333"/>
+  <text x="422.0" y="78" text-anchor="middle" font-size="9">a12</text>
+  <rect x="436" y="60" width="24" height="28" fill="#ffb566" stroke="#333"/>
+  <text x="448.0" y="78" text-anchor="middle" font-size="9">a13</text>
+  <rect x="462" y="60" width="24" height="28" fill="#ffb566" stroke="#333"/>
+  <text x="474.0" y="78" text-anchor="middle" font-size="9">a14</text>
+  <rect x="488" y="60" width="24" height="28" fill="#ffb566" stroke="#333"/>
+  <text x="500.0" y="78" text-anchor="middle" font-size="9">a15</text>
+  <rect x="514" y="60" width="24" height="28" fill="#ffb566" stroke="#333"/>
+  <text x="526.0" y="78" text-anchor="middle" font-size="9">a16</text>
+  <rect x="540" y="60" width="24" height="28" fill="#ffb566" stroke="#333"/>
+  <text x="552.0" y="78" text-anchor="middle" font-size="9">a17</text>
+  <text x="150" y="56" font-size="9" fill="#555">要素0</text>
+  <text x="140" y="149" text-anchor="end" font-size="12">Vm（B の 2 列）</text>
+  <rect x="150" y="130" width="24" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="162.0" y="148" text-anchor="middle" font-size="9">b00</text>
+  <rect x="176" y="130" width="24" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="188.0" y="148" text-anchor="middle" font-size="9">b10</text>
+  <rect x="202" y="130" width="24" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="214.0" y="148" text-anchor="middle" font-size="9">b20</text>
+  <rect x="228" y="130" width="24" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="240.0" y="148" text-anchor="middle" font-size="9">b30</text>
+  <rect x="254" y="130" width="24" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="266.0" y="148" text-anchor="middle" font-size="9">b40</text>
+  <rect x="280" y="130" width="24" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="292.0" y="148" text-anchor="middle" font-size="9">b50</text>
+  <rect x="306" y="130" width="24" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="318.0" y="148" text-anchor="middle" font-size="9">b60</text>
+  <rect x="332" y="130" width="24" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="344.0" y="148" text-anchor="middle" font-size="9">b70</text>
+  <rect x="358" y="130" width="24" height="28" fill="#9ec5fe" stroke="#333"/>
+  <text x="370.0" y="148" text-anchor="middle" font-size="9">b01</text>
+  <rect x="384" y="130" width="24" height="28" fill="#9ec5fe" stroke="#333"/>
+  <text x="396.0" y="148" text-anchor="middle" font-size="9">b11</text>
+  <rect x="410" y="130" width="24" height="28" fill="#9ec5fe" stroke="#333"/>
+  <text x="422.0" y="148" text-anchor="middle" font-size="9">b21</text>
+  <rect x="436" y="130" width="24" height="28" fill="#9ec5fe" stroke="#333"/>
+  <text x="448.0" y="148" text-anchor="middle" font-size="9">b31</text>
+  <rect x="462" y="130" width="24" height="28" fill="#9ec5fe" stroke="#333"/>
+  <text x="474.0" y="148" text-anchor="middle" font-size="9">b41</text>
+  <rect x="488" y="130" width="24" height="28" fill="#9ec5fe" stroke="#333"/>
+  <text x="500.0" y="148" text-anchor="middle" font-size="9">b51</text>
+  <rect x="514" y="130" width="24" height="28" fill="#9ec5fe" stroke="#333"/>
+  <text x="526.0" y="148" text-anchor="middle" font-size="9">b61</text>
+  <rect x="540" y="130" width="24" height="28" fill="#9ec5fe" stroke="#333"/>
+  <text x="552.0" y="148" text-anchor="middle" font-size="9">b71</text>
+  <text x="150" y="126" font-size="9" fill="#555">要素0</text>
+  <text x="140" y="219" text-anchor="end" font-size="12">Vd（C の 2 × 2）</text>
+  <rect x="150" y="200" width="102" height="28" fill="#d4edda" stroke="#333"/>
+  <text x="202" y="218" text-anchor="middle" font-size="11">c00（32bit）</text>
+  <rect x="254" y="200" width="102" height="28" fill="#d4edda" stroke="#333"/>
+  <text x="306" y="218" text-anchor="middle" font-size="11">c01（32bit）</text>
+  <rect x="358" y="200" width="102" height="28" fill="#d4edda" stroke="#333"/>
+  <text x="410" y="218" text-anchor="middle" font-size="11">c10（32bit）</text>
+  <rect x="462" y="200" width="102" height="28" fill="#d4edda" stroke="#333"/>
+  <text x="514" y="218" text-anchor="middle" font-size="11">c11（32bit）</text>
+  <text x="150" y="196" font-size="9" fill="#555">要素0</text>
+  <text x="150" y="262" font-size="12">c<tspan font-size="9" dy="3">ij</tspan><tspan dy="-3"> += Σ</tspan><tspan font-size="9" dy="3">k=0..7</tspan><tspan dy="-3"> a</tspan><tspan font-size="9" dy="3">ik</tspan><tspan dy="-3"> × b</tspan><tspan font-size="9" dy="3">kj</tspan><tspan dy="-3">　（1命令で 2 × 2 × 8 = 32 回の積和）</tspan></text>
+  <text x="20" y="292" font-size="12" fill="#555">A は行ごと、B は列ごとに k 方向の 8 要素が連続していなければならない。パッキングでこの形に並べる（G = 8）。</text>
+  <text x="20" y="312" font-size="12" fill="#555">BFMMLA も同じ形で、要素が bf16 になるので k 方向が 4 要素、積和は 2 × 2 × 4 = 16 回。</text>
+</svg>
