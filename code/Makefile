@@ -51,7 +51,7 @@ X86_LP_FLAGS   := -mavx512f -mavx512vnni -mavx512bf16
 SME_SRC        := accel/sme/matmul_f32.c $(MATMUL_COMMON)
 SME_MAC_ARCH   ?= -march=armv8-a+sme   # macOS（Apple clang）での指定
 
-.PHONY: all check check-native check-x86 check-arm check-riscv \
+.PHONY: all check check-native check-x86 check-arm check-riscv check-gpu \
         bench bench-neon bench-sme bench-x86 bench-rvv bench-ime \
         bench-metal bench-opencl bench-vulkan \
         clean
@@ -137,7 +137,15 @@ check-riscv: $(BIN)
 	# SpacemiT IME はビルドだけ（QEMU は smt.vmadot を知らない）。検証は K3 の A100 コアで
 	$(CC_RISCV) $(MATMUL_OPT) -march=rv64gcv -static lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime
 
-check: check-native check-x86 check-arm check-riscv
+# --- GPU のシェーダ：naga（cargo install naga-cli）があれば WGSL を検証する（第9章） ---
+NAGA ?= naga
+check-gpu:
+	@echo "== gpu shaders =="
+	@if command -v $(NAGA) >/dev/null 2>&1; then \
+	    $(NAGA) gpu/webgpu/vecadd.wgsl; \
+	else echo "naga が見つからないので飛ばす（cargo install naga-cli）"; fi
+
+check: check-native check-x86 check-arm check-riscv check-gpu
 
 # --- 性能の測定。実機で走らせる（付録 A.7 / 付録 B.4）。 ---
 # エミュレータでは絶対に測らない。使えない命令セットは黙って飛ばす。
