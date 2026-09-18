@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
+  <rect width="760" height="420" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">ZA とタイルとスライス（SVL = 128 で描いた。32bit の要素）</text>
+  <text x="90" y="56" font-size="12">ZA（SVL_B × SVL_B バイト）</text>
+  <rect x="90" y="70" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="70" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="70" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="70" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="82" font-size="10" text-anchor="end" fill="#555">ZA[0]</text>
+  <text x="272" y="82" font-size="10" fill="#555">ZA0H.S[0]</text>
+  <rect x="90" y="87" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="87" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="87" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="87" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="99" font-size="10" text-anchor="end" fill="#555">ZA[1]</text>
+  <text x="272" y="99" font-size="10" fill="#555">ZA1H.S[0]</text>
+  <rect x="90" y="104" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="104" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="104" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="104" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="116" font-size="10" text-anchor="end" fill="#555">ZA[2]</text>
+  <text x="272" y="116" font-size="10" fill="#555">ZA2H.S[0]</text>
+  <rect x="90" y="121" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="121" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="121" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="121" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="133" font-size="10" text-anchor="end" fill="#555">ZA[3]</text>
+  <text x="272" y="133" font-size="10" fill="#555">ZA3H.S[0]</text>
+  <rect x="90" y="138" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="138" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="138" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="138" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="150" font-size="10" text-anchor="end" fill="#555">ZA[4]</text>
+  <text x="272" y="150" font-size="10" fill="#555">ZA0H.S[1]</text>
+  <rect x="90" y="155" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="155" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="155" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="155" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="167" font-size="10" text-anchor="end" fill="#555">ZA[5]</text>
+  <text x="272" y="167" font-size="10" fill="#555">ZA1H.S[1]</text>
+  <rect x="90" y="172" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="172" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="172" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="172" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="184" font-size="10" text-anchor="end" fill="#555">ZA[6]</text>
+  <text x="272" y="184" font-size="10" fill="#555">ZA2H.S[1]</text>
+  <rect x="90" y="189" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="189" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="189" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="189" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="201" font-size="10" text-anchor="end" fill="#555">ZA[7]</text>
+  <text x="272" y="201" font-size="10" fill="#555">ZA3H.S[1]</text>
+  <rect x="90" y="206" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="206" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="206" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="206" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="218" font-size="10" text-anchor="end" fill="#555">ZA[8]</text>
+  <text x="272" y="218" font-size="10" fill="#555">ZA0H.S[2]</text>
+  <rect x="90" y="223" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="223" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="223" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="223" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="235" font-size="10" text-anchor="end" fill="#555">ZA[9]</text>
+  <text x="272" y="235" font-size="10" fill="#555">ZA1H.S[2]</text>
+  <rect x="90" y="240" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="240" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="240" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="240" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="252" font-size="10" text-anchor="end" fill="#555">ZA[10]</text>
+  <text x="272" y="252" font-size="10" fill="#555">ZA2H.S[2]</text>
+  <rect x="90" y="257" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="257" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="257" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="257" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="269" font-size="10" text-anchor="end" fill="#555">ZA[11]</text>
+  <text x="272" y="269" font-size="10" fill="#555">ZA3H.S[2]</text>
+  <rect x="90" y="274" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="274" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="274" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="274" width="44" height="17" fill="#cfe2ff" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="286" font-size="10" text-anchor="end" fill="#555">ZA[12]</text>
+  <text x="272" y="286" font-size="10" fill="#555">ZA0H.S[3]</text>
+  <rect x="90" y="291" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="291" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="291" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="291" width="44" height="17" fill="#d4edda" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="303" font-size="10" text-anchor="end" fill="#555">ZA[13]</text>
+  <text x="272" y="303" font-size="10" fill="#555">ZA1H.S[3]</text>
+  <rect x="90" y="308" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="308" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="308" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="308" width="44" height="17" fill="#ffd6a5" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="320" font-size="10" text-anchor="end" fill="#555">ZA[14]</text>
+  <text x="272" y="320" font-size="10" fill="#555">ZA2H.S[3]</text>
+  <rect x="90" y="325" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="134" y="325" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="178" y="325" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <rect x="222" y="325" width="44" height="17" fill="#f8d7da" stroke="#333" stroke-width="0.7"/>
+  <text x="84" y="337" font-size="10" text-anchor="end" fill="#555">ZA[15]</text>
+  <text x="272" y="337" font-size="10" fill="#555">ZA3H.S[3]</text>
+  <text x="90" y="360" font-size="11" fill="#555">行 r はタイル ZA(r mod 4).S の横スライス r / 4</text>
+  <text x="420" y="66" font-size="12">タイル ZA0.S（SVL/32 × SVL/32 個の f32）</text>
+  <rect x="420" y="90" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <rect x="466" y="90" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <rect x="512" y="90" width="46" height="46" fill="#fff3cd" stroke="#333"/>
+  <rect x="558" y="90" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <text x="414" y="117" font-size="10" text-anchor="end" fill="#555">ZA[0]</text>
+  <rect x="420" y="136" width="46" height="46" fill="#9ec5fe" stroke="#333"/>
+  <rect x="466" y="136" width="46" height="46" fill="#9ec5fe" stroke="#333"/>
+  <rect x="512" y="136" width="46" height="46" fill="#c9b6e4" stroke="#333"/>
+  <rect x="558" y="136" width="46" height="46" fill="#9ec5fe" stroke="#333"/>
+  <text x="414" y="163" font-size="10" text-anchor="end" fill="#555">ZA[4]</text>
+  <rect x="420" y="182" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <rect x="466" y="182" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <rect x="512" y="182" width="46" height="46" fill="#fff3cd" stroke="#333"/>
+  <rect x="558" y="182" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <text x="414" y="209" font-size="10" text-anchor="end" fill="#555">ZA[8]</text>
+  <rect x="420" y="228" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <rect x="466" y="228" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <rect x="512" y="228" width="46" height="46" fill="#fff3cd" stroke="#333"/>
+  <rect x="558" y="228" width="46" height="46" fill="#cfe2ff" stroke="#333"/>
+  <text x="414" y="255" font-size="10" text-anchor="end" fill="#555">ZA[12]</text>
+  <text x="443.0" y="84" font-size="10" text-anchor="middle" fill="#555">0</text>
+  <text x="489.0" y="84" font-size="10" text-anchor="middle" fill="#555">1</text>
+  <text x="535.0" y="84" font-size="10" text-anchor="middle" fill="#555">2</text>
+  <text x="581.0" y="84" font-size="10" text-anchor="middle" fill="#555">3</text>
+  <text x="612" y="163" font-size="11">← 横スライス ZA0H.S[1]</text>
+  <text x="535.0" y="292" font-size="11" text-anchor="middle">↑ 縦スライス ZA0V.S[2]</text>
+  <text x="420" y="324" font-size="11" fill="#555">FMOPA za0.s, …, zn.s, zm.s は</text>
+  <text x="420" y="342" font-size="11" fill="#555">ZA0.S[i][j] += zn[i] × zm[j] を全要素で行う</text>
+  <text x="20" y="390" font-size="12" fill="#555">f32 のタイルは 4 枚（ZA0.S〜ZA3.S）で、ZA の行を 4 行おきに分け合う。f64 なら 8 枚、i8 なら 1 枚。</text>
+  <text x="20" y="408" font-size="12" fill="#555">M4 は SVL = 512 なので、ZA は 64 × 64 バイト（4KB）、f32 のタイル 1 枚は 16 × 16 個になる。</text>
+</svg>

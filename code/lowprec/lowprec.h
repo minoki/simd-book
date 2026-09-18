@@ -49,6 +49,7 @@ struct lp_kernel {
     size_t mr, nr, g;
     enum lp_type type_a, type_b;
     lp_kernel_fn *fn;
+    size_t g_b;     /* B だけ G を変えるとき（第8.3節の AMX）。0 なら g と同じ */
 };
 // ANCHOR_END: kernel
 

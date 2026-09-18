@@ -48,10 +48,11 @@ static void *pack(enum lp_type t, const void *src, size_t rows, size_t kk, size_
 static void run(const struct lp_kernel *kn, size_t l, size_t m, size_t n,
                 void *c, const void *a, const void *b)
 {
-    const size_t mr = kn->mr, nr = kn->nr, kp = round_up(m, kn->g);
+    const size_t mr = kn->mr, nr = kn->nr, g_b = kn->g_b ? kn->g_b : kn->g;
+    const size_t kp = round_up(round_up(m, kn->g), g_b);
     /* A は (i, k) → a[i * m + k]、B は列 j を「行」とみなして (j, k) → b[k * n + j] */
     void *ap = pack(kn->type_a, a, l, m, m, 1, mr, kn->g, kp);
-    void *bp = pack(kn->type_b, b, n, m, 1, n, nr, kn->g, kp);
+    void *bp = pack(kn->type_b, b, n, m, 1, n, nr, g_b, kp);
     int32_t *tmp = malloc(mr * nr * sizeof *tmp);   /* 端のブロック用。int32 と float は同じ大きさ */
 
     for (size_t j = 0; j < n; j += nr) {

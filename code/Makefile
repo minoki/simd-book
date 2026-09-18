@@ -47,6 +47,10 @@ LOWPREC_X86    := lowprec/x86_impls.c lowprec/x86_vnni.c lowprec/x86_bf16.c \
 LOWPREC_ARCH   := -march=armv8.6-a     # dotprod, i8mm, bf16 を含む
 X86_LP_FLAGS   := -mavx512f -mavx512vnni -mavx512bf16
 
+# 行列アクセラレータ（第8章）
+SME_SRC        := accel/sme/matmul_f32.c $(MATMUL_COMMON)
+SME_MAC_ARCH   ?= -march=armv8-a+sme   # macOS（Apple clang）での指定
+
 .PHONY: all check check-native check-x86 check-arm check-riscv \
         bench bench-neon bench-sme bench-x86 bench-rvv bench-ime \
         bench-metal bench-opencl bench-vulkan \
@@ -82,6 +86,8 @@ endif
 	# 命令そのものの検証ではない（x86 は SDE か実機、IME は K3 の実機で）
 	$(CC_NATIVE) $(MATMUL_OPT) -I lowprec/emul $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86_emul && $(BIN)/lowprec_x86_emul
 	$(CC_NATIVE) $(MATMUL_OPT) -DIME_SIMULATE lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime_sim && $(BIN)/lowprec_ime_sim
+	# 第8.3節の AMX カーネルも同じ方法で
+	$(CC_NATIVE) $(MATMUL_OPT) -I lowprec/emul accel/amx/matmul_bf16.c $(LOWPREC_COMMON) -o $(BIN)/amx_emul && $(BIN)/amx_emul
 
 # --- x86: AVX2 / AVX-512 は QEMU で照合。VNNI/BF16/AMX はビルドのみ ---
 check-x86: $(BIN)
@@ -97,7 +103,8 @@ check-x86: $(BIN)
 	$(CC_X86) $(MATMUL_OPT) -mavx512f -static matmul/x86_avx512.c $(MATMUL_COMMON) -o $(BIN)/matmul_avx512
 	# VNNI / BF16 はビルドだけ。検証は $(SDE) -- $(BIN)/lowprec_x86 で（付録 A.4）
 	$(CC_X86) $(MATMUL_OPT) $(X86_LP_FLAGS) -static $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86
-	@echo "TODO: build-only with -mamx-tile -mamx-bf16 -mamx-int8 (第8章)"
+	# AMX はビルドだけ。検証は $(SDE) -- $(BIN)/amx_bf16 で（付録 A.4）
+	$(CC_X86) $(MATMUL_OPT) -mamx-tile -mamx-bf16 -static accel/amx/matmul_bf16.c $(LOWPREC_COMMON) -o $(BIN)/amx_bf16
 
 # --- Arm: SVE は sve512=on、SME は clang でビルドして QEMU 実行 ---
 check-arm: $(BIN)
@@ -109,7 +116,12 @@ check-arm: $(BIN)
 	$(CC_AARCH64) $(MATMUL_OPT) $(SVE_ARCH) -static matmul/sve.c $(MATMUL_COMMON) -o $(BIN)/matmul_sve
 	$(QEMU_ARM_SVE256) $(BIN)/matmul_sve
 	$(QEMU_ARM_SVE) $(BIN)/matmul_sve
-	@echo "TODO: $(CLANG) $(OPT) --target=aarch64-linux-gnu $(SME_ARCH) -static, run under $(QEMU_ARM)"
+	# 第8.5節。SME は clang でビルドし、ストリーミングモードのベクトル長を変えて 2 通りで照合する
+	$(CLANG) $(MATMUL_OPT) --target=aarch64-linux-gnu $(SME_ARCH) -static $(SME_SRC) -o $(BIN)/sme_f32
+	$(QEMU_ARM),sme256=on $(BIN)/sme_f32
+	$(QEMU_ARM),sme512=on $(BIN)/sme_f32
+	$(CLANG) -std=c17 -O2 --target=aarch64-linux-gnu $(SME_ARCH)+sme-f64f64 -DWITH_SME_F64 -static \
+	    accel/sme/sme_ukbench.c -lpthread -o $(BIN)/sme_ukbench && $(QEMU_ARM) $(BIN)/sme_ukbench 1 1000
 
 # --- RISC-V: 同じバイナリを vlen=256 と vlen=512 の両方で走らせる ---
 check-riscv: $(BIN)
@@ -168,8 +180,16 @@ ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
 	$(BIN)/lowprec_neon $(BENCH_SIZES)
 endif
 
-bench-sme:
-	@echo "TODO: SME 対応の実機で測る。macOS では -march=armv8-a+sme"
+# 第8.5節。SME を持つ実機（Apple M4 の macOS など）で走らせる
+bench-sme: $(BIN)
+	$(CLANG) $(MATMUL_OPT) $(SME_MAC_ARCH) $(call buildflags,$(CLANG) $(MATMUL_OPT) $(SME_MAC_ARCH)) \
+	    $(SME_SRC) -o $(BIN)/sme_f32
+	$(BIN)/sme_f32 $(BENCH_SIZES)
+	# 比較用に第6.4節の NEON 版も同じマシンで
+	$(CLANG) $(MATMUL_OPT) matmul/neon.c $(MATMUL_COMMON) -o $(BIN)/matmul_neon && $(BIN)/matmul_neon -f neon_8x12 $(BENCH_SIZES)
+	# 外積命令のデータ型ごとのスループットと、スレッド数に対するスケーリング
+	$(CLANG) -std=c17 -O2 $(SME_MAC_ARCH)+sme-f64f64 -DWITH_SME_F64 accel/sme/sme_ukbench.c -lpthread -o $(BIN)/sme_ukbench
+	for t in 1 2 4 6 8 10 12 14; do $(BIN)/sme_ukbench $$t; done
 
 # 第6.3節。x86-64 の実機（Ice Lake / Zen 4）で走らせる
 bench-x86: $(BIN)

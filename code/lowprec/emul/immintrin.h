@@ -83,5 +83,63 @@ EMUL __m512 _mm512_dpbf16_ps(__m512 src, __m512bh a, __m512bh b)
     return _mm512_loadu_ps(d);
 }
 
+/* ---- AMX（AMX-TILE、AMX-BF16）。タイルの状態は翻訳単位ごとの静的変数に持つ ---- */
+static struct {
+    uint8_t data[8][16][64];
+    uint8_t rows[8];
+    uint16_t colsb[8];
+} emul_amx;
+
+EMUL void _tile_loadconfig(const void *cfg)
+{
+    const uint8_t *p = cfg;
+    for (int t = 0; t < 8; t++) {
+        emul_amx.colsb[t] = (uint16_t)(p[16 + 2 * t] | (p[17 + 2 * t] << 8));
+        emul_amx.rows[t] = p[48 + t];
+    }
+    memset(emul_amx.data, 0, sizeof emul_amx.data);
+}
+
+EMUL void _tile_release(void) {}
+
+EMUL void _tile_zero(int t) { memset(emul_amx.data[t], 0, sizeof emul_amx.data[t]); }
+
+EMUL void _tile_loadd(int t, const void *base, long stride)
+{
+    for (int r = 0; r < emul_amx.rows[t]; r++)
+        memcpy(emul_amx.data[t][r], (const char *)base + r * stride, emul_amx.colsb[t]);
+}
+
+EMUL void _tile_stored(int t, void *base, long stride)
+{
+    for (int r = 0; r < emul_amx.rows[t]; r++)
+        memcpy((char *)base + r * stride, emul_amx.data[t][r], emul_amx.colsb[t]);
+}
+
+/* TDPBF16PS：偶数番目と奇数番目の積を別々に k について累算し、最後に足す（SDM Vol. 2B） */
+EMUL void _tile_dpbf16ps(int dst, int src1, int src2)
+{
+    int ne = emul_amx.colsb[dst] / 4, nk = emul_amx.colsb[src1] / 4;
+    for (int m = 0; m < emul_amx.rows[dst]; m++) {
+        float t0[16] = { 0 }, t1[16] = { 0 };
+        for (int k = 0; k < nk; k++)
+            for (int n = 0; n < ne; n++) {
+                uint16_t a0, a1, b0, b1;
+                memcpy(&a0, &emul_amx.data[src1][m][4 * k], 2);
+                memcpy(&a1, &emul_amx.data[src1][m][4 * k + 2], 2);
+                memcpy(&b0, &emul_amx.data[src2][k][4 * n], 2);
+                memcpy(&b1, &emul_amx.data[src2][k][4 * n + 2], 2);
+                t0[n] = fmaf(emul_bf16(a0), emul_bf16(b0), t0[n]);
+                t1[n] = fmaf(emul_bf16(a1), emul_bf16(b1), t1[n]);
+            }
+        for (int n = 0; n < ne; n++) {
+            float d;
+            memcpy(&d, &emul_amx.data[dst][m][4 * n], 4);
+            d += t0[n] + t1[n];
+            memcpy(&emul_amx.data[dst][m][4 * n], &d, 4);
+        }
+    }
+}
+
 #undef EMUL
 #endif
