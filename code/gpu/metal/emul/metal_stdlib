@@ -1,0 +1,49 @@
+// 検証専用：macOS がない環境で、matmul.metal の simd カーネルの論理を確かめるための
+// <metal_stdlib> の代用品。MSL を C++ として読ませるための最小限の定義と、
+// simdgroup_matrix の操作を「SIMD-group 全体の 1 回の操作」として C++ で書いたもの。
+// SIMD-group の集団操作しか使わない simd カーネルは、SIMD-group ごとに 1 回呼べば模擬できる。
+// barrier を使う他のカーネルはこの方法では模擬できない（WGSL / OpenCL / Vulkan 版で検証済み）。
+#pragma once
+#include <cstring>
+#define kernel
+#define device
+#define threadgroup
+#define constant const
+typedef unsigned int uint;
+typedef unsigned long ulong;
+struct uint2 { uint x, y; };
+struct ulong2 { ulong x, y; };
+namespace metal {
+enum class mem_flags { mem_threadgroup };
+inline void threadgroup_barrier(mem_flags) {}
+template <class T, int C, int R> struct simdgroup_matrix { T v[R][C]; };   // 行優先の R × C
+typedef simdgroup_matrix<float, 8, 8> simdgroup_float8x8;
+template <class T, int C, int R>
+simdgroup_matrix<T, C, R> make_filled_simdgroup_matrix(T x)
+{
+    simdgroup_matrix<T, C, R> m;
+    for (int i = 0; i < R; i++) for (int j = 0; j < C; j++) m.v[i][j] = x;
+    return m;
+}
+// src から、行の間隔 elements_per_row で R × C を読む
+template <class T, int C, int R>
+void simdgroup_load(simdgroup_matrix<T, C, R> &d, const T *src, ulong elements_per_row = C, ulong2 = {}, bool = false)
+{
+    for (int i = 0; i < R; i++) for (int j = 0; j < C; j++) d.v[i][j] = src[i * elements_per_row + j];
+}
+template <class T, int C, int R>
+void simdgroup_store(simdgroup_matrix<T, C, R> s, T *dst, ulong elements_per_row = C, ulong2 = {}, bool = false)
+{
+    for (int i = 0; i < R; i++) for (int j = 0; j < C; j++) dst[i * elements_per_row + j] = s.v[i][j];
+}
+// d = a × b + c
+template <class T, int C, int R>
+void simdgroup_multiply_accumulate(simdgroup_matrix<T, C, R> &d, simdgroup_matrix<T, C, R> a,
+                                   simdgroup_matrix<T, C, R> b, simdgroup_matrix<T, C, R> c)
+{
+    simdgroup_matrix<T, C, R> r = c;
+    for (int i = 0; i < R; i++) for (int j = 0; j < C; j++)
+        for (int k = 0; k < C; k++) r.v[i][j] += a.v[i][k] * b.v[k][j];
+    d = r;
+}
+}

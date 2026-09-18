@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- 10.5 ブラウザから走らせる。このディレクトリを HTTP で配信して開く
+     （例：python3 -m http.server、http://localhost:8000/ を開く） -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>WebGPU matmul</title>
+</head>
+<body>
+<p>n: <input id="sizes" value="256 512 1024 2048"> <button id="run">実行</button></p>
+<pre id="out"></pre>
+<script type="module">
+import { benchMain } from "./matmul.js";
+
+const out = document.getElementById("out");
+const log = (s) => { out.textContent += s + "\n"; };
+document.getElementById("run").onclick = async () => {
+    out.textContent = "";
+    const sizes = document.getElementById("sizes").value.split(/\s+/).filter(s => s).map(Number);
+    try {
+        await benchMain(log, sizes);
+    } catch (e) {
+        log("error: " + e);
+    }
+};
+</script>
+</body>
+</html>

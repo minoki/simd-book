@@ -1,0 +1,22 @@
+// 10.7 素朴なカーネル（GLSL）。構造と変数名は WGSL 版とそろえてある
+#version 450
+// ANCHOR: kernel
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(std430, binding = 0) readonly  buffer BufA { float a[]; };   // l × m
+layout(std430, binding = 1) readonly  buffer BufB { float b[]; };   // m × n
+layout(std430, binding = 2) writeonly buffer BufC { float c[]; };   // l × n
+layout(push_constant) uniform Dims { uint l, m, n; };
+
+void main()
+{
+    uint row = gl_GlobalInvocationID.y;
+    uint col = gl_GlobalInvocationID.x;
+    if (row >= l || col >= n)
+        return;
+    float acc = 0.0;
+    for (uint k = 0; k < m; k++)
+        acc += a[row * m + k] * b[k * n + col];
+    c[row * n + col] = acc;
+}
+// ANCHOR_END: kernel

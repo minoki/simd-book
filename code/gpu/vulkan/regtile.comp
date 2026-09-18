@@ -1,0 +1,51 @@
+// 10.7 レジスタタイリング（GLSL）
+#version 450
+#define BM 64
+#define BN 64
+#define BK 16
+#define TM 4
+#define TN 4
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(std430, binding = 0) readonly  buffer BufA { float a[]; };
+layout(std430, binding = 1) readonly  buffer BufB { float b[]; };
+layout(std430, binding = 2) writeonly buffer BufC { float c[]; };
+layout(push_constant) uniform Dims { uint l, m, n; };
+
+shared float As[BM][BK];
+shared float Bs[BK][BN];
+
+void main()
+{
+    uint row0 = gl_WorkGroupID.y * BM, col0 = gl_WorkGroupID.x * BN;
+    uint tx = gl_LocalInvocationID.x, ty = gl_LocalInvocationID.y, tid = gl_LocalInvocationIndex;
+    float acc[TM][TN];
+    for (uint i = 0; i < TM; i++)
+        for (uint j = 0; j < TN; j++)
+            acc[i][j] = 0.0;
+    for (uint kt = 0; kt < m; kt += BK) {
+        for (uint r = 0; r < 4; r++) {
+            uint idx = tid + 256 * r;
+            uint ar = row0 + idx / BK, ak = kt + idx % BK;
+            As[idx / BK][idx % BK] = (ar < l && ak < m) ? a[ar * m + ak] : 0.0;
+            uint bk = kt + idx / BN, bc = col0 + idx % BN;
+            Bs[idx / BN][idx % BN] = (bk < m && bc < n) ? b[bk * n + bc] : 0.0;
+        }
+        barrier();
+        for (uint k = 0; k < BK; k++) {
+            float av[TM], bv[TN];
+            for (uint i = 0; i < TM; i++) av[i] = As[ty + 16 * i][k];
+            for (uint j = 0; j < TN; j++) bv[j] = Bs[k][tx + 16 * j];
+            for (uint i = 0; i < TM; i++)
+                for (uint j = 0; j < TN; j++)
+                    acc[i][j] += av[i] * bv[j];
+        }
+        barrier();
+    }
+    for (uint i = 0; i < TM; i++)
+        for (uint j = 0; j < TN; j++) {
+            uint r = row0 + ty + 16 * i, cc = col0 + tx + 16 * j;
+            if (r < l && cc < n)
+                c[r * n + cc] = acc[i][j];
+        }
+}

@@ -53,7 +53,7 @@ SME_MAC_ARCH   ?= -march=armv8-a+sme   # macOS（Apple clang）での指定
 
 .PHONY: all check check-native check-x86 check-arm check-riscv check-gpu \
         bench bench-neon bench-sme bench-x86 bench-rvv bench-ime \
-        bench-metal bench-opencl bench-vulkan \
+        bench-metal bench-opencl bench-vulkan serve-webgpu \
         clean
 
 all: check
@@ -137,13 +137,39 @@ check-riscv: $(BIN)
 	# SpacemiT IME はビルドだけ（QEMU は smt.vmadot を知らない）。検証は K3 の A100 コアで
 	$(CC_RISCV) $(MATMUL_OPT) -march=rv64gcv -static lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime
 
-# --- GPU のシェーダ：naga（cargo install naga-cli）があれば WGSL を検証する（第9章） ---
-NAGA ?= naga
-check-gpu:
-	@echo "== gpu shaders =="
+# --- GPU（第9章・第10章）。道具や実行環境があるものだけ検証する ---
+# 執筆環境では、Vulkan は lavapipe（Mesa のソフトウェア実装）、OpenCL は PoCL（CPU 実装）、
+# WebGPU は Deno（deno run --unstable-webgpu）の上で走らせて、正当性だけを確かめた
+NAGA     ?= naga
+GLSLANG  ?= glslangValidator
+DENO     ?= deno
+CXX_NATIVE ?= g++
+VK_SHADERS := naive tiled regtile
+GPU_COMMON := common/matmul_ref.c common/bench.c -lm
+
+check-gpu: $(BIN)
+	@echo "== gpu =="
 	@if command -v $(NAGA) >/dev/null 2>&1; then \
-	    $(NAGA) gpu/webgpu/vecadd.wgsl; \
-	else echo "naga が見つからないので飛ばす（cargo install naga-cli）"; fi
+	    for f in gpu/webgpu/*.wgsl; do $(NAGA) $$f || exit 1; done; \
+	else echo "naga が見つからないので WGSL の検証は飛ばす（cargo install naga-cli）"; fi
+	@if command -v $(GLSLANG) >/dev/null 2>&1; then \
+	    for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp >/dev/null || exit 1; done; \
+	    $(GLSLANG) -V --target-env vulkan1.3 -o $(BIN)/coopmat.spv gpu/vulkan/coopmat.comp >/dev/null || exit 1; \
+	    if [ -f /usr/include/vulkan/vulkan.h ]; then \
+	        $(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) -lvulkan -o $(BIN)/matmul_vk && \
+	        MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk; \
+	    fi; \
+	else echo "glslangValidator が見つからないので Vulkan は飛ばす"; fi
+	@if [ -f /usr/include/CL/cl.h ]; then \
+	    $(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -lOpenCL -o $(BIN)/matmul_cl && \
+	    MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl; \
+	else echo "OpenCL のヘッダが見つからないので飛ばす"; fi
+	@if command -v $(DENO) >/dev/null 2>&1; then \
+	    $(DENO) run --unstable-webgpu --allow-read gpu/webgpu/deno_main.js; \
+	else echo "deno が見つからないので WebGPU は飛ばす"; fi
+	# Metal の simd カーネルの論理を、simdgroup_matrix の代用品の上で確かめる
+	$(CXX_NATIVE) -std=c++17 -w -I gpu/metal/emul gpu/metal/emul/simd_check.cpp \
+	    -o $(BIN)/metal_simd_check && $(BIN)/metal_simd_check
 
 check: check-native check-x86 check-arm check-riscv check-gpu
 
@@ -238,14 +264,27 @@ ifeq ($(shell uname -m),riscv64)
 	taskset -c $(IME_CORE) $(BIN)/lowprec_ime $(BENCH_SIZES)
 endif
 
-bench-metal:
-	@echo "TODO: macOS で Metal 版を測る"
+# 第10.6節。macOS で走らせる
+bench-metal: $(BIN)
+	clang -std=c17 -O2 -fobjc-arc gpu/metal/main.m common/matmul_ref.c \
+	    -framework Metal -framework Foundation -o $(BIN)/matmul_metal
+	MATMUL_METAL_DIR=gpu/metal $(BIN)/matmul_metal $(BENCH_SIZES) 4096
+	@echo "WebGPU（ブラウザ）は make serve-webgpu で配信し、http://localhost:8000/ を開いて測る"
 
-bench-opencl:
-	@echo "TODO: OpenCL が使える環境 (Radeon 等) で測る"
+# 第10.4節。OpenCL が使える実機（Radeon など）で走らせる
+bench-opencl: $(BIN)
+	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -lOpenCL -o $(BIN)/matmul_cl
+	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
 
-bench-vulkan:
-	@echo "TODO: Vulkan が使える環境で測る"
+# 第10.7節。Vulkan が使える実機で走らせる。coopmat.spv は別のホストコードが要る（本文参照）
+bench-vulkan: $(BIN)
+	for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp; done
+	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) -lvulkan -o $(BIN)/matmul_vk
+	MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk $(BENCH_SIZES) 4096
+
+# 第10.5節。ブラウザで WebGPU 版を走らせるための配信
+serve-webgpu:
+	cd gpu/webgpu && python3 -m http.server 8000
 
 bench: bench-neon bench-sme bench-x86 bench-rvv bench-ime bench-metal bench-opencl bench-vulkan
 
