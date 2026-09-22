@@ -44,12 +44,14 @@ LOWPREC_NEON   := lowprec/neon_impls.c lowprec/neon_dot.c lowprec/neon_mmla.c lo
                   matmul/neon.c matmul/framework.c
 LOWPREC_X86    := lowprec/x86_impls.c lowprec/x86_vnni.c lowprec/x86_bf16.c \
                   matmul/x86_avx512.c matmul/framework.c
-LOWPREC_ARCH   := -march=armv8.6-a     # dotprod, i8mm, bf16 を含む
+# dotprod, i8mm, bf16 を含む
+LOWPREC_ARCH   := -march=armv8.6-a
 X86_LP_FLAGS   := -mavx512f -mavx512vnni -mavx512bf16
 
 # 行列アクセラレータ（第8章）
 SME_SRC        := accel/sme/matmul_f32.c $(MATMUL_COMMON)
-SME_MAC_ARCH   ?= -march=armv8-a+sme   # macOS（Apple clang）での指定
+# macOS（Apple clang）での指定。後ろに +sme-f64f64 を足して使うので、行末にコメントを書かない
+SME_MAC_ARCH   ?= -march=armv8-a+sme
 
 .PHONY: all check check-native check-x86 check-arm check-riscv check-gpu \
         bench bench-neon bench-sme bench-x86 bench-rvv bench-ime \
@@ -173,7 +175,7 @@ check-gpu: $(BIN)
 
 check: check-native check-x86 check-arm check-riscv check-gpu
 
-# --- 性能の測定。実機で走らせる（付録 A.7 / 付録 B.4）。 ---
+# --- 性能の測定。実機で走らせる（付録 A.9 / 付録 B.4）。 ---
 # エミュレータでは絶対に測らない。使えない命令セットは黙って飛ばす。
 # 出力は TSV: 測定環境のヘッダ + (n, 実装名, GFLOP/s, 相対誤差)
 
@@ -216,6 +218,7 @@ endif
 
 # 第8.5節。SME を持つ実機（Apple M4 の macOS など）で走らせる
 bench-sme: $(BIN)
+ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
 	$(CLANG) $(MATMUL_OPT) $(SME_MAC_ARCH) $(call buildflags,$(CLANG) $(MATMUL_OPT) $(SME_MAC_ARCH)) \
 	    $(SME_SRC) -o $(BIN)/sme_f32
 	$(BIN)/sme_f32 $(BENCH_SIZES)
@@ -224,6 +227,9 @@ bench-sme: $(BIN)
 	# 外積命令のデータ型ごとのスループットと、スレッド数に対するスケーリング
 	$(CLANG) -std=c17 -O2 $(SME_MAC_ARCH)+sme-f64f64 -DWITH_SME_F64 accel/sme/sme_ukbench.c -lpthread -o $(BIN)/sme_ukbench
 	for t in 1 2 4 6 8 10 12 14; do $(BIN)/sme_ukbench $$t; done
+else
+	@echo "bench-sme: aarch64 ではないので飛ばす"
+endif
 
 # 第6.3節。x86-64 の実機（Ice Lake / Zen 4）で走らせる
 bench-x86: $(BIN)
@@ -266,21 +272,33 @@ endif
 
 # 第10.6節。macOS で走らせる
 bench-metal: $(BIN)
+ifeq ($(shell uname -s),Darwin)
 	clang -std=c17 -O2 -fobjc-arc gpu/metal/main.m common/matmul_ref.c \
 	    -framework Metal -framework Foundation -o $(BIN)/matmul_metal
 	MATMUL_METAL_DIR=gpu/metal $(BIN)/matmul_metal $(BENCH_SIZES) 4096
 	@echo "WebGPU（ブラウザ）は make serve-webgpu で配信し、http://localhost:8000/ を開いて測る"
+else
+	@echo "bench-metal: macOS ではないので飛ばす"
+endif
 
 # 第10.4節。OpenCL が使える実機（Radeon など）で走らせる
 bench-opencl: $(BIN)
+ifneq ($(wildcard /usr/include/CL/cl.h /opt/homebrew/include/CL/cl.h),)
 	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -lOpenCL -o $(BIN)/matmul_cl
 	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
+else
+	@echo "bench-opencl: OpenCL のヘッダが見つからないので飛ばす"
+endif
 
 # 第10.7節。Vulkan が使える実機で走らせる。coopmat.spv は別のホストコードが要る（本文参照）
 bench-vulkan: $(BIN)
+ifneq ($(shell command -v $(GLSLANG)),)
 	for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp; done
 	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) -lvulkan -o $(BIN)/matmul_vk
 	MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk $(BENCH_SIZES) 4096
+else
+	@echo "bench-vulkan: glslangValidator が見つからないので飛ばす"
+endif
 
 # 第10.5節。ブラウザで WebGPU 版を走らせるための配信
 serve-webgpu:
