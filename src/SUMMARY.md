@@ -24,6 +24,7 @@
 # 第IV部 おわりに
 
 - [プログラミング言語から見たSIMD](./part4/language-design.md)
+- [アクセラレータの時代のSIMD](./part4/role-of-simd.md)
 
 # 付録
 
