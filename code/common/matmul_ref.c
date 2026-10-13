@@ -47,7 +47,7 @@ void fill_random(size_t count, float p[count], uint32_t seed)
 // ANCHOR_END: fill
 
 // ANCHOR: compare
-int exactly_equal(size_t count, const float got[count], const float ref[count])
+bool exactly_equal(size_t count, const float got[count], const float ref[count])
 {
     return memcmp(got, ref, count * sizeof(float)) == 0;
 }

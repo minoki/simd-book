@@ -67,6 +67,7 @@
 - Rustの`std::intrinsics`のfast系の演算（第11.2節。algebraic系との違いに注意）
 - Rustの参照のエイリアスの規則と、LLVMの`noalias`（第11.3節）
 - Rustの`#[target_feature]`（安全な関数への付与、第11.4節）
+- Struct target features RFC：<https://github.com/rust-lang/rfcs/pull/3525>（第11.4節。機能の証拠となる型の値を持ち回る提案）
 - ISO/IEC TS 18661-5（浮動小数点数の最適化を制御するpragma。第4.7.2節、第11.2節）
 - ISO C：`restrict`の規定（N3220の6.7.4）（第11.3節）
 - Juliaの`@simd`と`@fastmath`（第11.2節。許可の粒度がループと式に分かれている例）

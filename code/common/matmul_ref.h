@@ -1,6 +1,7 @@
 #ifndef SIMDBOOK_MATMUL_REF_H
 #define SIMDBOOK_MATMUL_REF_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -19,7 +20,7 @@ void fill_small_int(size_t count, float p[count], uint32_t seed);
 void fill_random(size_t count, float p[count], uint32_t seed);
 
 /* 完全一致の検査。fill_small_int の入力に対してはこれが通るべき。 */
-int exactly_equal(size_t count, const float got[count], const float ref[count]);
+bool exactly_equal(size_t count, const float got[count], const float ref[count]);
 
 /* 誤差の最大値を、参照値の最大絶対値で正規化したもの。tolerance との比較は呼び出し側で行う。
    要素ごとの相対誤差にしないのは、打ち消しで 0 に近くなった要素の相対誤差が
