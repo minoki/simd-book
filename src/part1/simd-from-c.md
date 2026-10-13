@@ -277,11 +277,24 @@ vecadd:
 
 ### 型がサイズ不定であること
 
-`svfloat32_t`は**サイズ不定**（sizeless）の型です。`sizeof`できず、構造体のメンバにも配列の要素にもできません。
+`svfloat32_t`は**サイズ不定**（sizeless）の型です。`sizeof`できず、構造体のメンバにも配列の要素にもできません。次の`sz.c`はどちらもエラーになります。
+
+```c
+#include <arm_sve.h>
+
+struct accum {
+    svfloat32_t c0;
+};
+
+void f(void) {
+    svfloat32_t acc[4];
+}
+```
 
 ```
 $ aarch64-linux-gnu-gcc -march=armv8.2-a+sve -c sz.c
-sz.c:2:24: error: fields cannot have SVE type ‘svfloat32_t’
+sz.c:4:17: error: fields cannot have SVE type ‘svfloat32_t’
+sz.c:8:17: error: array elements cannot have SVE type ‘svfloat32_t’
 ```
 
 置けるのはローカル変数、関数の引数、戻り値だけです。ベクトルレジスタに載っている間だけ存在できる値、と考えると分かりやすいでしょう。メモリに置きたければ`svst1`で`float`の配列に書き出します。この制約は、行列乗算のカーネルでアキュムレータを扱うときに問題になります（第6.5節）。
