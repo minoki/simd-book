@@ -14,7 +14,8 @@
 #include "../../lowprec/bench_lowprec.h"
 
 // ANCHOR: xfd
-#if defined(__linux__) && defined(__x86_64__)
+/* 命令の意味を C で書いた代用品（lowprec/emul）で論理だけ確かめるときは、許可を求めない */
+#if defined(__linux__) && defined(__x86_64__) && !defined(SIMDBOOK_EMUL_IMMINTRIN_H)
 #include <sys/syscall.h>
 #include <unistd.h>
 #define ARCH_REQ_XCOMP_PERM 0x1023
