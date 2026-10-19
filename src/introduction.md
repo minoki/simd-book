@@ -59,7 +59,7 @@
 
 - Apple M4 Pro（NEON、SME、Metal、ブラウザのWebGPU）
 - Intel Ice Lake、AMD Zen 4（AVX-512、VNNI、BF16）
-- SpacemiT K3（RISC-V。RVV 1.0を持つ2種類のコアを積み、X100コアはVLEN=256、A100コアはVLEN=1024。A100コアは行列拡張のSpacemiT IMEを持つ）
+- SpacemiT K3（RISC-V。RVV 1.0を持つ2種類のコアを積み、X100コアはVLEN=256、A100コアはVLEN=1024。行列拡張のSpacemiT IMEは、本書ではA100コアで使う）
 - AMD Radeon（OpenCL、Vulkan、ブラウザのWebGPU）
 - Intel SDE（AMXなど、手元の実機にないx86の拡張のエミュレーション）
 
@@ -81,8 +81,8 @@ SpacemiT K3は、本書にとって特別に都合の良いマシンです。ベ
 | x86 VNNI、BF16 | 同上 | 同上 |
 | x86 AMX | 同上 | 同上（性能は仕様の上の議論に留める） |
 | x86 ACE | なし（仕様の紹介のみ。実装したハードウェアがない） | なし |
-| RISC-V Vector 1.0 | QEMUで照合（VLEN 4通り） | SpacemiT K3で要実測 |
-| SpacemiT IME | ビルドと、仕様書の疑似コードによる論理の確認 | K3のA100コアで要実測 |
+| RISC-V Vector 1.0 | QEMUで照合（VLEN 4通り）。K3の2種類のコアでも照合 | SpacemiT K3で測定（第6.6節） |
+| SpacemiT IME | 仕様書の疑似コードによる論理の確認と、K3のA100コアでの照合 | K3のA100コアで測定（第7.5節） |
 | GPU（OpenCL） | PoCLで照合 | Radeonで要実測 |
 | GPU（Vulkan） | lavapipeで照合。検証レイヤでAPIの使い方も確認 | Radeonで要実測 |
 | GPU（WebGPU） | Denoとlavapipeで照合 | M4 ProとRadeonのブラウザで要実測 |

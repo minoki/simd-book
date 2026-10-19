@@ -251,23 +251,27 @@ ifeq ($(shell uname -m),x86_64)
 	fi
 endif
 
-# 第6.6節。SpacemiT K3 の上で走らせる。RVV_CORES に X100 と A100 のコア番号を 1 つずつ与える
-# （対応は付録 A.3 の手順で調べる）。出力の VLMAX で、狙ったコアで走ったかを確かめる
-RVV_CORES ?= 0
+# K3 で指定したコアに固定して走らせる。A100（cpu 8〜15）は taskset だけでは選べないので、
+# 先に /proc/set_ai_thread に PID を書いて移る（付録 A.3）
+K3_RUN = sh -c 'if [ "$$1" -ge 8 ]; then echo $$$$ > /proc/set_ai_thread; fi; c=$$1; shift; exec taskset -c $$c "$$@"' k3run
+
+# 第6.6節。SpacemiT K3 の上で走らせる。RVV_CORES に X100（0〜7）と A100（8〜15）のコア番号を
+# 1 つずつ与える。出力の VLMAX で、狙ったコアで走ったかを確かめる
+RVV_CORES ?= 1 9
 bench-rvv: $(BIN)
 ifeq ($(shell uname -m),riscv64)
 	$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv) \
 	    matmul/rvv.c $(MATMUL_COMMON) -o $(BIN)/matmul_rvv
-	for c in $(RVV_CORES); do taskset -c $$c $(BIN)/matmul_rvv $(BENCH_SIZES); done
+	for c in $(RVV_CORES); do $(K3_RUN) $$c $(BIN)/matmul_rvv $(BENCH_SIZES); done
 endif
 
-# 第7.5節。K3 の A100 コアで走らせる。IME_CORE に A100 のコア番号を与える（付録 A.3）
-IME_CORE ?= 0
+# 第7.5節。K3 の A100 コアで走らせる。IME_CORE に A100 のコア番号（8〜15）を与える
+IME_CORE ?= 9
 bench-ime: $(BIN)
 ifeq ($(shell uname -m),riscv64)
 	$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv) \
 	    lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime
-	taskset -c $(IME_CORE) $(BIN)/lowprec_ime $(BENCH_SIZES)
+	$(K3_RUN) $(IME_CORE) $(BIN)/lowprec_ime $(BENCH_SIZES)
 endif
 
 # 第10.6節。macOS で走らせる

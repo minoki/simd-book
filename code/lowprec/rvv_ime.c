@@ -113,7 +113,7 @@ void lp_describe(void)
 #else
     size_t vlenb = __riscv_vsetvlmax_e8m1();
     printf("# IME: VLEN = %zu bits\n", vlenb * 8);
-    if (vlenb != 128) {     /* A100 以外（X100 など）では IME の命令は不正命令になる */
+    if (vlenb != 128) {     /* X100（VLEN = 256）も smt.vmadot を実行できるが、タイルが 4 × 8 × 4 になる */
         printf("# this core is not A100 (VLEN = 1024); IME is not available\n");
         exit(0);
     }

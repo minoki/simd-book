@@ -25,14 +25,14 @@
 
 ### 実機
 
-性能の数値のうち、本文で「要実測」としたものは、次の実機で測る予定です。
+性能の数値のうち、本文で「要実測」としたものは、次の実機で測る予定です。SpacemiT K3は測定を済ませました（A.3節）。
 
 | マシン | 使える命令とAPI |
 | --- | --- |
 | Apple M4 Pro（macOS） | NEON（dotprod、bf16、i8mm）、SME／SME2、Metal、WebGPU（ブラウザ） |
 | Intel Ice Lake | SSEからAVX-512、VNNI |
 | AMD Zen 4 | SSEからAVX-512、VNNI、BF16 |
-| SpacemiT K3 | RVV 1.0（X100コアはVLEN=256、A100コアはVLEN=1024）、SpacemiT IME（A100コアのみ） |
+| SpacemiT K3 | RVV 1.0（X100コアはVLEN=256、A100コアはVLEN=1024）、SpacemiT IME（本書のカーネルはA100コア用） |
 | AMD Radeon | OpenCL、Vulkan、WebGPU（ブラウザ） |
 | Intel SDE | AMXなど、手元の実機にないx86の拡張（A.4節） |
 
@@ -78,8 +78,8 @@ cargo install naga-cli
 | x86 VNNI、BF16 | `-mavx512f -mavx512vnni -mavx512bf16` | 同上 |
 | x86 AMX | `-mamx-tile -mamx-bf16` | 同上 |
 | RVV | `riscv64-linux-gnu-gcc -O3 -march=rv64gcv -static` | `qemu-riscv64 -cpu rv64,v=true,vlen=256` |
-| RVV（K3の実機） | K3の上で`gcc -O3 -march=rv64gcv` | `taskset -c <コア番号>` |
-| SpacemiT IME | 同上（命令は`.insn`で埋め込む。第7.5節） | A100のコアに`taskset`。QEMUでは実行できない |
+| RVV（K3の実機） | K3の上で`gcc -O3 -march=rv64gcv` | `taskset -c <コア番号>`。A100は下記の手順で |
+| SpacemiT IME | 同上（命令は`.insn`で埋め込む。第7.5節） | A100のコアで。QEMUでは実行できない |
 
 いくつか補足します。
 
@@ -87,22 +87,28 @@ cargo install naga-cli
 - SVEとRVVは、ベクトル長を変えて同じバイナリを走らせ、ベクトル長に依存しない書き方ができているかを確かめます。SVEは`sve128=on`から`sve512=on`まで、SMEは`sme128=on`から`sme2048=on`まで、RVVは`vlen=128`から`vlen=1024`まで、それぞれ試しました。
 - clangで`--target=aarch64-linux-gnu -static`を付けるのは、aarch64のホストでも、QEMUで走らせるバイナリをgccのクロスビルドと同じ形にそろえるためです。
 
-### SpacemiT K3でコアを選ぶ（要確認）
+### SpacemiT K3でコアを選ぶ
 
-K3はVLENの違う2種類のコアを積んでいます。狙ったコアで測るには、カーネルとスケジューラが2種類のコアをどう扱っているかを先に調べる必要があります。以下は出発点で、確認済みの手順ではありません。
+K3（ボードはCom260 IFX、OSはBianbu 4.0.7）では、cpu 0〜7がX100、cpu 8〜15がA100です。`lscpu`には両方の`model name`が出ますが、`/proc/cpuinfo`にはX100の8コアしか出てきません。コンパイラはBianbuのgcc 15.2とclang 21.1.8、binutils 2.46を使いました。gccの既定の`-march`にはVが入っていないので、`-march=rv64gcv`を必ず付けます。
+
+`taskset`では、A100のコアを選べません。プロセスは初め0〜7のマスクで動いていて、`taskset -c 8`は`Invalid argument`で失敗します。A100に移るには、`/proc/set_ai_thread`にプロセスIDを書き込みます。root権限は要りません。本書では、次のスクリプトを`on-a100`という名前で置いて使いました。
 
 ```sh
-lscpu                       # コアの構成を確かめる
-cat /proc/cpuinfo           # コアごとの isa の文字列を見る
-taskset -c 0 ./bench        # コア 0 に固定してみる
+#!/bin/sh
+# A100 コア（cpu 8〜15）で実行する
+echo $$ > /proc/set_ai_thread && exec "$@"
 ```
 
-確かめたいことは次の通りです。
+書き込んだプロセスのマスクは8〜15に切り替わり、子プロセスにも引き継がれます。その後は`taskset`で個別のコアに固定できますが、今度はX100のコアを選べなくなります。
 
-- `taskset`で狙ったコアに固定できるか。種類の違うコアが混在する構成では、スケジューラが勝手に移すことがあります。
-- コアの番号とX100、A100の対応。`/proc/cpuinfo`の`isa`の文字列やVLENで区別できるか。
-- プログラムの側で`__riscv_vsetvlmax_e32m1()`を印字し、**意図したコアで走っていることを毎回確かめる**。これがいちばん確実なので、本書のRVVとIMEのプログラムは、出力の先頭に必ずVLENかVLMAXを入れています。IMEのプログラムは、VLENが1024でなければ何もせずに終わります。
-- IMEの命令をX100のコアで実行したときの挙動（不正命令になるはず）。
+```sh
+taskset -c 1 ./matmul_rvv 1024              # X100
+./on-a100 taskset -c 9 ./matmul_rvv 1024    # A100
+```
+
+書き込みはスレッド単位で効きます。スレッドが自分のスレッドID（`gettid()`）を書けば、そのスレッドだけがA100に移り、ほかのスレッドはX100に残ります。1つのプロセスで両方のコアを使うこともできます。`make bench-rvv`と`make bench-ime`は、コア番号が8以上なら先に`/proc/set_ai_thread`に書き込むようにしてあります。
+
+それでも、プログラムの側で`__riscv_vsetvlmax_e32m1()`を印字し、**意図したコアで走っていることを毎回確かめる**のが確実です。本書のRVVとIMEのプログラムは、出力の先頭に必ずVLENかVLMAXを入れています。IMEのプログラムは、VLENが1024でなければ何もせずに終わります。X100もIMEの命令は実行できますが、タイルの形が違うためです（第7.5節）。
 
 ## A.4 Intel SDE
 
@@ -169,6 +175,8 @@ x86のAVX-512、VNNI、BF16、AMX、SpacemiT IME、Metalの`simdgroup_matrix`は
 
 本文のカーネルには一切手を入れず、ヘッダの差し替えやマクロだけで切り替えられるようにしました。この方法で確かめられるのは、パッキングのレイアウト、添字、補正項の計算といった論理の部分です。命令そのものの挙動は、「仕様書の疑似コードを筆者がこう読んだ」という前提の上にあるので、最終的には実機かSDEでの確認が要ります。実際、この方法で、第6.3節ではビルドしか確かめられなかったAVX-512の`f32`のカーネルの論理も確かめられました。
 
+IMEは、その後K3の実機で走らせて、代用品で確かめた論理がそのまま通ることを確認しました（第7.5節）。仕様書が「実装定義」としていた`C`のタイルの並びも、疑似コードの通りでした。
+
 ## A.9 リポジトリの構成とビルド
 
 ```text
@@ -200,8 +208,8 @@ make check          # 上記すべて
 make bench-neon     # aarch64 の実機（M4 Pro など）。第6章と第7.4節
 make bench-sme      # SME を持つ実機（macOS の M4 など）。第8.5節
 make bench-x86      # x86-64 の実機。CPU の持つ拡張だけを測る。第6.3節、第7.2節、第7.3節
-make bench-rvv RVV_CORES="<X100 のコア> <A100 のコア>"   # K3。第6.6節
-make bench-ime IME_CORE=<A100 のコア>                     # K3。第7.5節
+make bench-rvv RVV_CORES="1 9"   # K3。X100 と A100 のコアを 1 つずつ。第6.6節
+make bench-ime IME_CORE=9        # K3。A100 のコア。第7.5節
 make bench-metal    # macOS。第10.6節
 make bench-opencl   # OpenCL が使えるマシン（Radeon など）。第10.4節
 make bench-vulkan   # Vulkan が使えるマシン。第10.7節
