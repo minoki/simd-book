@@ -58,6 +58,8 @@ pass.dispatchWorkgroups(Math.ceil(n / 64));
 
 このシェーダは、wgpuのシェーダ変換器naga（`naga-cli`）で文法と型を検証しました（`make check-gpu`）。対応関係を表9-1にまとめます。
 
+<p class="table-caption">表9-1：CPUのループとGPUの対応</p>
+
 | CPUのループ | GPU |
 | --- | --- |
 | ループの本体 | シェーダ（カーネル）の本体 |
@@ -85,9 +87,14 @@ pass.dispatchWorkgroups(Math.ceil(n / 16), Math.ceil(m / 16));
 
 ここで第1.4節の話が生きてきます。GPUの起動は、dispatch、workgroup、subgroup、invocationという階層になっていて、これは空間方向の階層そのものです。図9-1を見てください。
 
-![図9-1：2次元のdispatchの階層と、それに対応するCPUの多重ループ](../images/ch9-hierarchy.svg)
+<figure>
+<img src="../images/ch9-hierarchy.svg" alt="図9-1：2次元のdispatchの階層と、それに対応するCPUの多重ループ">
+<figcaption>図9-1：2次元のdispatchの階層と、それに対応するCPUの多重ループ</figcaption>
+</figure>
 
 CPUとの違いは、**階層の形をプログラマが書く**ことです。CPUでは、SIMDのレーン数もコアの数もハードウェアが決めていて、プログラマは時間方向のループを書き、その一部をコンパイラとOSに空間方向へ配ってもらいます。GPUでは、`workgroup_size`とdispatchの大きさという形で、階層の各段に何個ずつ割り当てるかを自分で決めます。CPUで多重ループとして書いていたものの外側の何段かを、そのまま空間方向の階層として書き下すわけです。表9-2に対応を示します。
+
+<p class="table-caption">表9-2：CPUの多重ループとGPUの階層</p>
 
 | CPUの多重ループ | GPU |
 | --- | --- |
@@ -110,6 +117,8 @@ CPUとの違いは、**階層の形をプログラマが書く**ことです。C
 - **dispatch**：workgroupを1次元から3次元に並べた全体。
 
 各APIの用語との対応を表9-3に示します（付録Cにも再掲しています）。
+
+<p class="table-caption">表9-3：各APIの用語の対応</p>
 
 | 本書（Vulkan／WebGPU） | CUDA | OpenCL | Metal |
 | --- | --- | --- | --- |
@@ -137,7 +146,10 @@ GPUのメモリは、実行の階層に対応して分かれています。第1.
 
 storage bufferを読むときに性能を最も左右するのが、**coalescing**です。subgroupの中で隣り合うinvocationが隣り合うアドレスを読むと、それらの読み込みがメモリとの少ない回数のやりとりにまとめられます。図9-2を見てください。
 
-![図9-2：coalescing。（a）invocation iが要素iを読むと1区間で済む。（b）要素4iを読むと4区間にまたがる](../images/ch9-coalescing.svg)
+<figure>
+<img src="../images/ch9-coalescing.svg" alt="図9-2：coalescing。（a）invocation iが要素iを読むと1区間で済む。（b）要素4iを読むと4区間にまたがる">
+<figcaption>図9-2：coalescing。（a）invocation iが要素iを読むと1区間で済む。（b）要素4iを読むと4区間にまたがる</figcaption>
+</figure>
 
 これは第2.4節の「SIMDは連続する要素が得意」と同じ話です。違うのは、CPUでは「ベクトルのロード命令1つ」がまとまりの単位だったのが、GPUでは「subgroupの各invocationが別々に出したロード」をハードウェアがまとめる点です。書いているのはスカラーのロードなので、まとまるかどうかはコードからは見えにくく、行優先か列優先かの選択がそのまま性能を左右します。第5.3節の「`B`を列方向に読むと遅い」は、GPUではさらに大きく響きます。
 
@@ -161,6 +173,8 @@ workgroup共有メモリは、いくつかの**バンク**に分かれていま�
 ## 9.6 APIの地図
 
 第10章で扱う4つに、比較のためCUDAを加えて、表9-4にまとめます。
+
+<p class="table-caption">表9-4：GPUのAPI</p>
 
 | API | シェーダ言語 | 中間表現 | 動く環境 |
 | --- | --- | --- | --- |

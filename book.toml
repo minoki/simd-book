@@ -10,6 +10,7 @@ preferred-dark-theme = "navy"
 git-repository-url = "https://github.com/minoki/simd-book"
 no-section-label = false
 mathjax-support = true
+additional-css = ["theme/figures.css"]
 
 [output.html.fold]
 enable = true
