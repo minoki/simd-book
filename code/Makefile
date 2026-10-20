@@ -7,7 +7,12 @@ CC_X86      ?= x86_64-linux-gnu-gcc
 CC_RISCV    ?= riscv64-linux-gnu-gcc
 CC_AARCH64  ?= aarch64-linux-gnu-gcc
 
+# x86-64 のホストでは QEMU を挟まずに直接実行する（付録 A.3）
+ifeq ($(shell uname -m),x86_64)
+QEMU_X86     ?=
+else
 QEMU_X86     ?= qemu-x86_64 -cpu max
+endif
 QEMU_RISCV   ?= qemu-riscv64 -cpu rv64,v=true,vlen=256
 QEMU_RISCV512?= qemu-riscv64 -cpu rv64,v=true,vlen=512
 QEMU_ARM     ?= qemu-aarch64 -cpu max

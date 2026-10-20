@@ -25,7 +25,7 @@
 
 ### 実機
 
-性能の数値のうち、本文で「要実測」としたものは、次の実機で測る予定です。SpacemiT K3は測定を済ませました（A.3節）。
+性能の数値のうち、本文で「要実測」としたものは、次の実機で測る予定です。SpacemiT K3とAMD Zen 4は測定を済ませました（A.3節）。
 
 | マシン | 使える命令とAPI |
 | --- | --- |
@@ -73,10 +73,10 @@ cargo install naga-cli
 | SVE | `aarch64-linux-gnu-gcc -O3 -march=armv8.2-a+sve -static` | `qemu-aarch64 -cpu max,sve512=on` |
 | SME | `clang -O3 --target=aarch64-linux-gnu -march=armv9-a+sme -static` | `qemu-aarch64 -cpu max,sme512=on` |
 | SME（macOS） | `clang -O2 -march=armv8-a+sme` | そのまま |
-| x86 AVX2 | `x86_64-linux-gnu-gcc -O3 -mavx2 -mfma -static` | `qemu-x86_64 -cpu max` |
-| x86 AVX-512 | `x86_64-linux-gnu-gcc -O3 -mavx512f -static` | QEMU 8.2では実行できない（A.4節） |
+| x86 AVX2 | `x86_64-linux-gnu-gcc -O3 -mavx2 -mfma -static` | `qemu-x86_64 -cpu max`。x86の実機ではそのまま |
+| x86 AVX-512 | `x86_64-linux-gnu-gcc -O3 -mavx512f -static` | QEMU 8.2では実行できない。実機かSDE（A.4節） |
 | x86 VNNI、BF16 | `-mavx512f -mavx512vnni -mavx512bf16` | 同上 |
-| x86 AMX | `-mamx-tile -mamx-bf16` | 同上 |
+| x86 AMX | `-mamx-tile -mamx-bf16` | SDE（A.4節） |
 | RVV | `riscv64-linux-gnu-gcc -O3 -march=rv64gcv -static` | `qemu-riscv64 -cpu rv64,v=true,vlen=256` |
 | RVV（K3の実機） | K3の上で`gcc -O3 -march=rv64gcv` | `taskset -c <コア番号>`。A100は下記の手順で |
 | SpacemiT IME | 同上（命令は`.insn`で埋め込む。第7.5節） | A100のコアで。QEMUでは実行できない |
@@ -110,9 +110,15 @@ taskset -c 1 ./matmul_rvv 1024              # X100
 
 それでも、プログラムの側で`__riscv_vsetvlmax_e32m1()`を印字し、**意図したコアで走っていることを毎回確かめる**のが確実です。本書のRVVとIMEのプログラムは、出力の先頭に必ずVLENかVLMAXを入れています。IMEのプログラムは、VLENが1024でなければ何もせずに終わります。X100もIMEの命令は実行できますが、タイルの形が違うためです（第7.5節）。
 
+### AMD Zen 4のマシン
+
+x86の測定には、AMD Ryzen 9 7940HS（Zen 4、8コア16スレッド）のマシンを使いました。ノート向けのチップで、その上のHyper-Vの仮想マシンでUbuntu 24.04を動かしています。コンパイラはgcc 13.3.0です。x86のホストなので、`x86_64-linux-gnu-gcc`でクロスビルドしたバイナリもQEMUなしで直接走ります。`make check-x86`は、x86-64のホストではQEMUを挟まずに実行します。
+
+依存する整数加算の連鎖で測った周波数は、1コアで約5.14 GHz、8コアで同時に回しても約5.0 GHzでした。測定はすべて`taskset`で1つのコアに固定しています。仮想マシンなので、M4 Proのときと同じく、絶対値は参考程度に見てください。
+
 ## A.4 Intel SDE
 
-手元の実機にないx86の拡張は、Intel SDE（Software Development Emulator）で動かせます。QEMUと違い、新しい命令セットの拡張への追従が速いのが利点です。ただし、SDEはx86のホストでしか動きません。執筆環境はaarch64なので、本書ではSDEを使えていません。本文で「SDEで要確認」としたのは、次のバイナリです。
+手元の実機にないx86の拡張は、Intel SDE（Software Development Emulator）で動かせます。QEMUと違い、新しい命令セットの拡張への追従が速いのが利点です。ただし、SDEはx86のホストでしか動きません。執筆環境はaarch64なので、A.3節のZen 4のマシンの上で、SDE 10.13.1を使いました。
 
 ```sh
 sde64 -icx -- ./bin/matmul_avx512    # 第6.3節：AVX-512 の f32 カーネル（Ice Lake として）
@@ -120,7 +126,10 @@ sde64 -spr -- ./bin/lowprec_x86      # 第7.2節・第7.3節：VNNI と BF16（S
 sde64 -spr -- ./bin/amx_bf16         # 第8.3節：AMX
 ```
 
-- AMXを使うプログラムは、Linuxでは`arch_prctl(ARCH_REQ_XCOMP_PERM, ...)`でOSに許可を求める必要があります（第8.3節）。SDEの上と実機とでこの要否が違うことがありうるので、SDEで動いたからといって実機で動くとは限りません。
+3つとも参照実装との照合を通りました。Zen 4の実機で直接走らせた`matmul_avx512`と`lowprec_x86`の結果とも一致しています。
+
+- SDEは、指定したCPUにない命令を実行すると、その命令を示して止まります。`lowprec_x86`は引数なしだとすべてのカーネルを検証するので、`-icx`（Ice LakeはBF16を持たない）では`vdpbf16ps`で止まります。`-f vnni`で絞れば通ります。
+- AMXを使うプログラムは、Linuxでは`arch_prctl(ARCH_REQ_XCOMP_PERM, ...)`でOSに許可を求める必要があります（第8.3節）。SDEの上ではこの呼び出しが成功しました。同じバイナリをZen 4で直接走らせると、CPUがAMXを持たないので`Operation not supported`で失敗します。SDEの上と実機とでOSの振る舞いが違うので、SDEで動いたからといって実機で動くとは限りません。
 - SDEは命令の意味を確かめるための道具で、性能の測定には使えません。
 
 ## A.5 QEMUで動くもの、動かないもの
@@ -175,7 +184,7 @@ x86のAVX-512、VNNI、BF16、AMX、SpacemiT IME、Metalの`simdgroup_matrix`は
 
 本文のカーネルには一切手を入れず、ヘッダの差し替えやマクロだけで切り替えられるようにしました。この方法で確かめられるのは、パッキングのレイアウト、添字、補正項の計算といった論理の部分です。命令そのものの挙動は、「仕様書の疑似コードを筆者がこう読んだ」という前提の上にあるので、最終的には実機かSDEでの確認が要ります。実際、この方法で、第6.3節ではビルドしか確かめられなかったAVX-512の`f32`のカーネルの論理も確かめられました。
 
-IMEは、その後K3の実機で走らせて、代用品で確かめた論理がそのまま通ることを確認しました（第7.5節）。仕様書が「実装定義」としていた`C`のタイルの並びも、疑似コードの通りでした。
+IMEは、その後K3の実機で走らせて、代用品で確かめた論理がそのまま通ることを確認しました（第7.5節）。仕様書が「実装定義」としていた`C`のタイルの並びも、疑似コードの通りでした。x86も、その後Zen 4の実機とSDEで走らせて、同じ検証を通りました（A.4節）。代用品のヘッダはx86のホストでもそのまま使えます。そのとき、AMXのプログラムはOSに許可を求めません（第8.3節）。
 
 ## A.9 リポジトリの構成とビルド
 
@@ -193,7 +202,7 @@ code/
 
 ```sh
 make check-native   # ネイティブで実行して参照実装と照合。x86・IME の代用品による検証もここ
-make check-x86      # AVX2 を QEMU で照合。AVX-512、VNNI、BF16、AMX はビルドだけ
+make check-x86      # AVX2 を QEMU（x86 のホストでは直接）で照合。AVX-512、VNNI、BF16、AMX はビルドだけ
 make check-arm      # SVE と SME を QEMU で照合（ベクトル長を変えて 2 通りずつ）
 make check-riscv    # RVV を vlen=256 と vlen=512 で照合。IME はビルドだけ
 make check-gpu      # WGSL の検証と、lavapipe、PoCL、Deno での照合、Metal の模型
