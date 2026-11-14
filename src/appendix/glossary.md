@@ -76,8 +76,8 @@ M4のNEONで実測した、毎サイクルの積和の回数は第7.4節の表7-
 | 可変長修飾型 | variably modified type |
 | 総和、リダクション | reduction |
 | 結合法則 | associativity |
-| アキュムレータを複数に分ける | multiple accumulators |
-| ベクトル長に依存しない | vector length agnostic（VLA） |
+| アキュムレータの分割 | multiple accumulators |
+| ベクトル長非依存 | vector length agnostic（VLA） |
 | プレディケート、マスク | predicate、mask |
 | サイズ不定の型 | sizeless type |
 | 構造体の配列／配列の構造体 | AoS／SoA |
@@ -90,11 +90,15 @@ M4のNEONで実測した、毎サイクルの積和の回数は第7.4節の表7-
 | 外積、内積 | outer product、inner（dot）product |
 | 量子化 | quantization |
 | 呼び出し側保存、呼び出し先保存 | caller-saved、callee-saved |
-| 遅延退避 | lazy saving（SMEのZA） |
 | ストリーミングモード | streaming mode（SME） |
 | タイル、スライス | tile、slice（SME、AMX） |
 | レイテンシ隠蔽 | latency hiding |
-| 占有率 | occupancy |
 | ダイバージェンス | divergence |
 | バンクコンフリクト | bank conflict |
-| coalescing | coalescing（本書では英語のまま） |
+
+次の用語は、定番の日本語訳が見当たらないので、本書では英語のまま使います。
+
+- function multiversioning（第4.8節、第11.4節）
+- lazy saving（SMEのZA、第8.2.4節）
+- occupancy（第9.7節）
+- coalescing（第9章）

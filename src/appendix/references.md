@@ -10,9 +10,9 @@
 - Intel® Intrinsics Guide：<https://www.intel.com/content/www/us/en/docs/intrinsics-guide/>
 - AMD64 Architecture Programmer's Manual
 - Arm Architecture Reference Manual for A-profile architecture。A64の命令の記述（XML版）も参照しました。
-- Arm C Language Extensions（ACLE）：<https://arm-software.github.io/acle/>。SMEの関数属性と遅延退避の扱いは第8.2.4節、第8.5節で参照しました。
+- Arm C Language Extensions（ACLE）：<https://arm-software.github.io/acle/>。SMEの関数属性とlazy savingの扱いは第8.2.4節、第8.5節で参照しました。
 - Arm Neon Intrinsics Reference／Arm SVE、SME Intrinsics Reference
-- Procedure Call Standard for the Arm 64-bit Architecture（AAPCS64）。ZAの遅延退避の規定（第8.2.4節）
+- Procedure Call Standard for the Arm 64-bit Architecture（AAPCS64）。ZAのlazy savingの規定（第8.2.4節）
 - System V Application Binary Interface, AMD64 Architecture Processor Supplement（x86-64 psABI）：<https://gitlab.com/x86-psABIs/x86-64-ABI>。`tmm0`〜`tmm7`と`tilecfg`が関数呼び出しをまたいで保存されないことの規定（第8.2.4節）
 - RISC-V "V" Vector Extension Specification：<https://github.com/riscvarchive/riscv-v-spec>
 - RISC-V Vector Intrinsic Specification：<https://github.com/riscv-non-isa/rvv-intrinsic-doc>
@@ -74,8 +74,13 @@
 - Zigの`comptime`と`inline for`：<https://ziglang.org/documentation/master/#comptime>（第11.7節、第11.8節）
 - P1045R1 "constexpr Function Parameters"（第11.7節）
 - P1306 "Expansion statements"（C++26の`template for`）（第11.8節）
-- ISPC：<https://ispc.github.io/>（第11.9節）
-- Halide：<https://halide-lang.org/>（第11.9節。計算とスケジュールの分離）
+- ISPC：<https://ispc.github.io/>（第11.9節、第11.10節）
+- Halide：<https://halide-lang.org/>（第11.10節。計算とスケジュールの分離）
+- Zigの`std.MultiArrayList`：<https://github.com/ziglang/zig/blob/master/lib/std/multi_array_list.zig>（第11.9節）
+- P2996 "Reflection for C++26"：<https://wg21.link/P2996>（第11.9節。構造体からSoAの型を作る例）
+- StructArrays.jl：<https://github.com/JuliaArrays/StructArrays.jl>（第11.9節）
+- Sandy Maguire "Higher-Kinded Data"：<https://reasonablypolymorphic.com/blog/higher-kinded-data/>（第11.9節）
+- barbies（HaskellのHKDのライブラリ）：<https://hackage.haskell.org/package/barbies>（第11.9節）
 - Futhark：<https://futhark-lang.org/>（コラム「関数型言語の理念は生きるか」）
 - Accelerate（Haskellの配列計算のライブラリ）（同コラム）
 
