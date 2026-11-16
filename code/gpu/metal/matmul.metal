@@ -96,12 +96,12 @@ kernel void regtile(device const float *a [[buffer(0)]],
 // simdgroup_matrix 版。threadgroup は SIMD-group 4 つ（128 スレッド）で C の 32 × 32 を担当し、
 // SIMD-group 1 つが 16 × 16（8 × 8 の行列 2 × 2 枚）を受け持つ。
 // l と n は 32 の倍数、m は 8 の倍数を仮定する
-kernel void simd(device const float *a [[buffer(0)]],
-                 device const float *b [[buffer(1)]],
-                 device float *c       [[buffer(2)]],
-                 constant Dims &d      [[buffer(3)]],
-                 uint2 wid [[threadgroup_position_in_grid]],
-                 uint sgid [[simdgroup_index_in_threadgroup]])
+kernel void simdmat(device const float *a [[buffer(0)]],
+                    device const float *b [[buffer(1)]],
+                    device float *c       [[buffer(2)]],
+                    constant Dims &d      [[buffer(3)]],
+                    uint2 wid [[threadgroup_position_in_grid]],
+                    uint sgid [[simdgroup_index_in_threadgroup]])
 {
     uint row0 = wid.y * 32 + (sgid / 2) * 16;
     uint col0 = wid.x * 32 + (sgid % 2) * 16;

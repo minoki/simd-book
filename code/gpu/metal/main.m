@@ -22,14 +22,14 @@ struct kernel_info {
     const char *name;
     NSUInteger block;           /* threadgroup 1 つが担当する C のブロックの大きさ */
     NSUInteger threads_x, threads_y;
-    NSUInteger multiple;        /* l と n がこの倍数でないと使えない（simd 版） */
+    NSUInteger multiple;        /* l と n がこの倍数でないと使えない（simdmat 版） */
 };
 
 static const struct kernel_info kernels[] = {
     { "naive",   16, 16, 16, 1 },
     { "tiled",   16, 16, 16, 1 },
     { "regtile", 64, 16, 16, 1 },
-    { "simd",    32, 128, 1, 32 },
+    { "simdmat", 32, 128, 1, 32 },
 };
 #define NKERNELS (sizeof kernels / sizeof kernels[0])
 
@@ -102,7 +102,7 @@ int main(int argc, char **argv)
         const char *dir = getenv("MATMUL_METAL_DIR");
         setup([NSString stringWithFormat:@"%s/matmul.metal", dir ? dir : "."]);
 
-        /* 端数を含む大きさで検証する。simd 版は l, n が 32 の倍数、m が 8 の倍数のものだけ */
+        /* 端数を含む大きさで検証する。simdmat 版は l, n が 32 の倍数、m が 8 の倍数のものだけ */
         static const uint32_t sizes[][3] = {
             { 1, 1, 1 }, { 7, 13, 5 }, { 67, 131, 45 }, { 130, 70, 200 },
             { 32, 8, 32 }, { 64, 40, 96 }, { 128, 72, 160 },

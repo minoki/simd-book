@@ -1,4 +1,4 @@
-// 検証専用：matmul.metal の simd カーネルを、代用品の <metal_stdlib> の上で
+// 検証専用：matmul.metal の simdmat カーネルを、代用品の <metal_stdlib> の上で
 // threadgroup × SIMD-group ごとに 1 回ずつ呼び、参照実装と比べる。
 // ビルド: g++ -std=c++17 -w -I . simd_check.cpp（code/gpu/metal/emul で）
 #include "../matmul.metal"
@@ -23,9 +23,9 @@ int main()
         for (uint wy = 0; wy < l / 32; wy++)
             for (uint wx = 0; wx < n / 32; wx++)
                 for (uint sg = 0; sg < 4; sg++)
-                    simd(a.data(), b.data(), c.data(), d, uint2{ wx, wy }, sg);
+                    simdmat(a.data(), b.data(), c.data(), d, uint2{ wx, wy }, sg);
         int same = std::memcmp(c.data(), r.data(), c.size() * 4) == 0;
-        std::printf("# simd l=%u m=%u n=%u %s\n", l, m, n, same ? "OK" : "FAIL");
+        std::printf("# simdmat l=%u m=%u n=%u %s\n", l, m, n, same ? "OK" : "FAIL");
         ok &= same;
     }
     return ok ? 0 : 1;

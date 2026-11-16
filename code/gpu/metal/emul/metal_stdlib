@@ -1,7 +1,7 @@
-// 検証専用：macOS がない環境で、matmul.metal の simd カーネルの論理を確かめるための
+// 検証専用：macOS がない環境で、matmul.metal の simdmat カーネルの論理を確かめるための
 // <metal_stdlib> の代用品。MSL を C++ として読ませるための最小限の定義と、
 // simdgroup_matrix の操作を「SIMD-group 全体の 1 回の操作」として C++ で書いたもの。
-// SIMD-group の集団操作しか使わない simd カーネルは、SIMD-group ごとに 1 回呼べば模擬できる。
+// SIMD-group の集団操作しか使わない simdmat カーネルは、SIMD-group ごとに 1 回呼べば模擬できる。
 // barrier を使う他のカーネルはこの方法では模擬できない（WGSL / OpenCL / Vulkan 版で検証済み）。
 #pragma once
 #include <cstring>
