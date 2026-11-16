@@ -57,6 +57,8 @@ SMEのストリーミングモードでは、ベクトルの幅はSVL（Streamin
 | `FMOPA`（SME、SVL=512） | `f32` → `f32` | 64 | 256 |
 | `SMOPA`（SME、SVL=512） | `i8` → `i32` | 256 | 1024 |
 | ACEの外積（`i8`） | `i8` → `i32` | 256 | 1024 |
+| `TOP8FMXBF4PS`（ACE v2） | MX FP4 → `f32` | 512 | 2048 |
+| `TOP1PS`（ACE v2、オプション） | `f32` → `f32` | 64 | 256 |
 | `smt.vmadot`（SpacemiT IME、A100） | `i8` → `i32` | 128 | 1024 |
 | `TDPBF16PS`（AMX） | `bf16` → `f32` | 換算しない | 8192 |
 | `TDPBSSD`（AMX） | `i8` → `i32` | 換算しない | 16384 |

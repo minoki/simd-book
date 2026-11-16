@@ -91,7 +91,7 @@ cargo install naga-cli
 
 ### SpacemiT K3でコアを選ぶ
 
-K3（ボードはCom260 IFX、OSはBianbu 4.0.7）では、cpu 0〜7がX100、cpu 8〜15がA100です。`lscpu`には両方の`model name`が出ますが、`/proc/cpuinfo`にはX100の8コアしか出てきません。コンパイラはBianbuのgcc 15.2とclang 21.1.8、binutils 2.46を使いました。gccの既定の`-march`にはVが入っていないので、`-march=rv64gcv`を必ず付けます。
+K3（ボードはCom260 IFX、OSはBianbu 4.0.7）では、cpu 0〜7がX100、cpu 8〜15がA100です。`lscpu`には両方の`model name`が出ますが、`/proc/cpuinfo`にはX100の8コアしか出てきません。コンパイラはBianbuのgcc 15.2とclang 21.1.8、binutils 2.46を使いました。Bianbuのgccは、RVA23相当の拡張（Vを含む）を既定の`-march`としてビルドされていて、何も指定しなくてもV拡張が有効になります。clangも同様です。ただし、他の環境とそろえるために、本書では`-march=rv64gcv`を明示しています。
 
 `taskset`だけでは、A100のコアを選べません。プロセスは最初、cpu 0〜7のマスクで動いていて、`taskset -c 8`は`Invalid argument`で失敗します。A100に移るには、`/proc/set_ai_thread`にプロセスIDを書き込みます。root権限は要りません。本書では、次のスクリプトを`on-a100`という名前で用意して使いました。
 

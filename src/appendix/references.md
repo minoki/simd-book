@@ -9,7 +9,7 @@
 - Intel® Architecture Instruction Set Extensions and Future Features Programming Reference（AMX、AVX10など）
 - Intel® Intrinsics Guide：<https://www.intel.com/content/www/us/en/docs/intrinsics-guide/>
 - AMD64 Architecture Programmer's Manual
-- Arm Architecture Reference Manual for A-profile architecture。A64の命令の記述（XML版）も参照しました。
+- Arm Architecture Reference Manual for A-profile architecture（DDI 0487 M.d）。A64の命令の記述（XML版）も参照しました。non-temporalなロードの順序付けの例外（第2.4節のコラム）
 - Arm C Language Extensions（ACLE）：<https://arm-software.github.io/acle/>。SMEの関数属性とlazy savingの扱いは第8.2.4節、第8.5節で参照しました。
 - Arm Neon Intrinsics Reference／Arm SVE、SME Intrinsics Reference
 - Procedure Call Standard for the Arm 64-bit Architecture（AAPCS64）。ZAのlazy savingの規定（第8.2.4節）
@@ -18,6 +18,7 @@
 - RISC-V Vector Intrinsic Specification：<https://github.com/riscv-non-isa/rvv-intrinsic-doc>
 - SpacemiT AI Matrix Extension Instruction Set（`Zvvm_spacemit` Profile, Version 0.6）：<https://github.com/spacemit-com/docs-ai>。`smt.vmadot`の意味とエンコーディング（第7.5節、第8.6節）
 - The AI Compute Extensions (ACE) for x86, x86 Ecosystem Advisory Group Whitepaper, Version 1.0（2026年4月15日）：<https://x86ecosystem.org/wp-content/uploads/2026/03/ACE-Whitepaper-v1.pdf>（第8.4節）
+- ACE v2 / AVX10.3 Architecture Specification, x86 Ecosystem Advisory Group, Version 0.9.2.4（2026年10月22日）（第3.1.4節、第8.4節）
 - OCP Microscaling Formats (MX) Specification Version 1.0：<https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf>（第8.4節）
 
 ## D.2 行列乗算

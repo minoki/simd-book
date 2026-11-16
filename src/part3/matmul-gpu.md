@@ -144,6 +144,8 @@ WGSLと違うのは表記だけです。
 
 APIは、OpenCL 1.2の範囲で使いました（`CL_TARGET_OPENCL_VERSION 120`）。OpenCL 3.0では、必須の機能が1.2相当に戻されています。1.2の範囲で書いておけば、多くの実装で動きます。
 
+Apple Siliconのmacにも、OpenCL 1.2の実装があります。ヘッダが`<CL/cl.h>`ではなく`<OpenCL/cl.h>`であることと、リンク時に`-lOpenCL`ではなく`-framework OpenCL`を指定することに注意してください。`matmul_cl.c`では、`__APPLE__`でヘッダを切り替えています。
+
 現在のOpenCLは、多くの環境で動くものの、実装の質にばらつきがあるという状況です。CPUでもGPUでもFPGAでも動くのは大きな利点ですが、性能や対応する機能はベンダーによって違います。行列演算ユニットのような新しいハードウェアの機能への対応も、他のAPIより遅れています。
 
 > **[要実測]** Radeonで`make bench-opencl`を走らせ、3つのカーネルのGFLOP/sを載せる。
@@ -152,7 +154,7 @@ APIは、OpenCL 1.2の範囲で使いました（`CL_TARGET_OPENCL_VERSION 120`�
 
 ### 実行環境
 
-WebGPUのホスト側のコードを書く方法には、ブラウザ（JavaScript）、Rustのwgpu、C++のDawnなどがあります。本書ではJavaScriptで書きました（`code/gpu/webgpu/matmul.js`）。読者が最も試しやすく、同じコードとWGSLがAppleのGPUでもRadeonでも動くからです。**4つのAPIのうち、同じシェーダのコードをM4 ProとRadeonの両方で実行して比べられるのは、WebGPUだけです**。
+WebGPUのホスト側のコードを書く方法には、ブラウザ（JavaScript）、Rustのwgpu、C++のDawnなどがあります。本書ではJavaScriptで書きました（`code/gpu/webgpu/matmul.js`）。読者が最も試しやすく、同じコードとWGSLがAppleのGPUでもRadeonでも動くからです。同じシェーダをM4 ProとRadeonで比べるだけなら、OpenCLやVulkanでもできます。macOSにも（非推奨の扱いですが）OpenCLがあり、MoltenVKやKosmicKrispのようなサードパーティー製の実装を入れればVulkanも動きます。それでも、ブラウザさえあれば何も入れずに動くという点で、WebGPUが最も手軽です。
 
 同じ`matmul.js`を、ブラウザでは`index.html`から、ブラウザ以外ではDenoで実行できるようにしました。
 
