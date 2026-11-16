@@ -30,7 +30,7 @@
 
 ## D.3 SME
 
-- Zenn：「Arm's Scalable Matrix Extension（SME）を試す」（筆者）：<https://zenn.dev/mod_poppo/articles/arm-scalable-matrix-extension>。M4のSVLが512bitであること（第8.5節）
+- Zenn：「ArmのScalable Matrix Extension (SME)を試す」（筆者）：<https://zenn.dev/mod_poppo/articles/arm-scalable-matrix-extension>。M4のSVLが512bitであること（第8.5節）
 - "Hello SME! Generating Fast Matrix Multiplication Kernels Using the Scalable Matrix Extension"：arXiv:2409.18779
 - Apple M4のSMEに関する調査：<https://github.com/tzakharko/m4-sme-exploration>。特に「A brief overview of SME in Apple M4」と「Outer Product Microbenchmarks」の2つの報告。演算ユニットがクラスタごとに1つであること、データ型ごとの性能、ZAへの直接のロードが遅いこと（第8.5節）
 
@@ -58,7 +58,7 @@
 - 「CPUの機能を実行時に検出する：x86編」：<https://zenn.dev/mod_poppo/articles/detect-processor-features-x86>（第4.8節）
 - 「CPUの機能を実行時に検出する：実践編」：<https://zenn.dev/mod_poppo/articles/using-processor-features>（第4.8節。function multiversioningもこちら）
 - 「AVX10.2の新機能」：<https://zenn.dev/mod_poppo/articles/new-features-of-avx10-2>（第3.1節）
-- 「Arm's Scalable Matrix Extension（SME）を試す」（D.3節、第8.5節）
+- 「ArmのScalable Matrix Extension (SME)を試す」：<https://zenn.dev/mod_poppo/articles/arm-scalable-matrix-extension>（D.3節、第8.5節）
 - 「x86 APXは関数の呼び出し規約をどう変えるか」：<https://blog.miz-ar.info/2026/07/x86-apx-calling-convention/>（第8.2.4節。レジスタを増やすとABIがどうなるかという話）
 
 ## D.6 プログラミング言語まわり（第11章）
