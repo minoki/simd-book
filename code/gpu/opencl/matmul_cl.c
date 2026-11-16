@@ -5,7 +5,11 @@
  * ビルド: cc -std=c17 -O2 matmul_cl.c ../../common/matmul_ref.c ../../common/bench.c -lOpenCL -lm */
 #include "../../common/bench.h"
 #define CL_TARGET_OPENCL_VERSION 120    /* 広く動くように OpenCL 1.2 の API で書く */
+#if defined(__APPLE__)
+#include <OpenCL/cl.h>
+#else
 #include <CL/cl.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

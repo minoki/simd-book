@@ -296,7 +296,12 @@ ifneq ($(wildcard /usr/include/CL/cl.h /opt/homebrew/include/CL/cl.h),)
 	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -lOpenCL -o $(BIN)/matmul_cl
 	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
 else
+ifeq ($(shell uname -s),Darwin)
+	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -framework OpenCL -o $(BIN)/matmul_cl
+	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
+else
 	@echo "bench-opencl: OpenCL のヘッダが見つからないので飛ばす"
+endif
 endif
 
 # 第10.7節。Vulkan が使える実機で走らせる。coopmat.spv は別のホストコードが要る（本文参照）
