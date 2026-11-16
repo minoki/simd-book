@@ -61,9 +61,36 @@ SME_MAC_ARCH   ?= -march=armv8-a+sme
 .PHONY: all check check-native check-x86 check-arm check-riscv check-gpu \
         bench bench-neon bench-sme bench-x86 bench-rvv bench-ime \
         bench-metal bench-opencl bench-vulkan serve-webgpu \
-        clean
+        clean help
 
 all: check
+
+help:
+	@echo "検証（参照実装と照合する）"
+	@echo "  check          以下の check-* をすべて実行"
+	@echo "  check-native   ネイティブで実行できるもの（plain C、NEON、代用品を使った論理の確認）"
+	@echo "  check-x86      x86。AVX2まではQEMUで照合、AVX-512以降はビルドのみ"
+	@echo "  check-arm      SVEとSMEをQEMUで照合"
+	@echo "  check-riscv    RVVをQEMUで照合（VLEN=256と512）"
+	@echo "  check-gpu      Vulkan、OpenCL、WebGPUをソフトウェア実装で照合"
+	@echo ""
+	@echo "性能の測定（実機で走らせる。使えないものは飛ばす）"
+	@echo "  bench          以下の bench-* をすべて実行"
+	@echo "  bench-neon     aarch64の実機でスカラー、自動ベクトル化、NEON、OpenBLAS、低精度の命令"
+	@echo "  bench-sme      SMEを持つ実機（Apple M4のmacOSなど）"
+	@echo "  bench-x86      x86-64の実機でAVX2、AVX-512、VNNI、BF16"
+	@echo "  bench-rvv      SpacemiT K3でRVV（RVV_CORES でコアを指定）"
+	@echo "  bench-ime      SpacemiT K3のA100コアでIME（IME_CORE でコアを指定）"
+	@echo "  bench-metal    macOSでMetal"
+	@echo "  bench-opencl   OpenCLが使える環境"
+	@echo "  bench-vulkan   Vulkanが使える環境"
+	@echo "  serve-webgpu   WebGPU版をhttp://localhost:8000/で配信"
+	@echo ""
+	@echo "その他"
+	@echo "  clean          $(BIN)/ を削除"
+	@echo "  help           この一覧を表示"
+	@echo ""
+	@echo "行列のサイズは BENCH_SIZES で変えられる（既定：$(BENCH_SIZES)）"
 
 $(BIN):
 	mkdir -p $(BIN)
