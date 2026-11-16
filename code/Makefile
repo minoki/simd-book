@@ -53,6 +53,12 @@ LOWPREC_X86    := lowprec/x86_impls.c lowprec/x86_vnni.c lowprec/x86_bf16.c \
 LOWPREC_ARCH   := -march=armv8.6-a
 X86_LP_FLAGS   := -mavx512f -mavx512vnni -mavx512bf16
 
+# x86-64 の実機が持つ拡張。Linux は /proc/cpuinfo、macOS は sysctl から集める。
+# 表記の違い（avx512_vnni と AVX512VNNI）を吸収するため、小文字にして _ を除く
+X86_CPU_FEATURES := $(shell { grep -m1 '^flags' /proc/cpuinfo; \
+    sysctl -n machdep.cpu.features machdep.cpu.leaf7_features; } 2>/dev/null | tr 'A-Z' 'a-z' | tr -d '_')
+x86_has = $(filter $(1),$(X86_CPU_FEATURES))
+
 # 行列アクセラレータ（第8章）
 SME_SRC        := accel/sme/matmul_f32.c $(MATMUL_COMMON)
 # macOS（Apple clang）での指定。後ろに +sme-f64f64 を足して使うので、行末にコメントを書かない
@@ -268,18 +274,18 @@ bench-x86: $(BIN)
 ifeq ($(shell uname -m),x86_64)
 	$(CC_NATIVE) $(MATMUL_OPT) $(AVX2_FLAGS) $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) $(AVX2_FLAGS)) \
 	    matmul/x86_avx2.c $(MATMUL_COMMON) -o $(BIN)/matmul_avx2 && $(BIN)/matmul_avx2 $(BENCH_SIZES)
-	if grep -qw avx512f /proc/cpuinfo; then \
+	if [ -n '$(call x86_has,avx512f)' ]; then \
 	    $(CC_NATIVE) $(MATMUL_OPT) -mavx512f $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) -mavx512f) \
 	        matmul/x86_avx512.c $(MATMUL_COMMON) -o $(BIN)/matmul_avx512 && $(BIN)/matmul_avx512 $(BENCH_SIZES); \
 	fi
 endif
 ifeq ($(shell uname -m),x86_64)
 	# 第7.2・7.3節。CPU が持っている拡張の実装だけを測る
-	if grep -qw avx512f /proc/cpuinfo; then \
+	if [ -n '$(call x86_has,avx512f)' ]; then \
 	    $(CC_NATIVE) $(MATMUL_OPT) $(X86_LP_FLAGS) $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86 && \
 	    $(BIN)/lowprec_x86 -f f32 $(BENCH_SIZES); \
-	    if grep -qw avx512_vnni /proc/cpuinfo; then $(BIN)/lowprec_x86 -f vnni $(BENCH_SIZES); fi; \
-	    if grep -qw avx512_bf16 /proc/cpuinfo; then $(BIN)/lowprec_x86 -f bf16 $(BENCH_SIZES); fi; \
+	    if [ -n '$(call x86_has,avx512vnni)' ]; then $(BIN)/lowprec_x86 -f vnni $(BENCH_SIZES); fi; \
+	    if [ -n '$(call x86_has,avx512bf16)' ]; then $(BIN)/lowprec_x86 -f bf16 $(BENCH_SIZES); fi; \
 	fi
 endif
 
