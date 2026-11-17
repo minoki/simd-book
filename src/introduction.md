@@ -77,9 +77,9 @@ SpacemiT K3は、本書にとって特別に都合の良いマシンです。ベ
 | NEONの低精度（`SDOT`、`SMMLA`、`BFDOT`、`BFMMLA`） | 同上 | 同上（第7.4節） |
 | SVE、SVE2 | QEMUで照合（ベクトル長3通り） | 実機なし |
 | SME、SME2 | QEMUで照合（SVL 5通り） | M4 Pro（macOS）で要実測 |
-| x86 SSE、AVX、AVX2 | QEMUで照合。Zen 4でも照合 | Zen 4で測定（第6.3節）。Ice Lakeで要実測 |
+| x86 SSE、AVX、AVX2 | QEMUで照合。Zen 4でも照合 | Zen 4とIce Lakeで測定（第6.3節） |
 | x86 AVX-512 | 代用品による論理の確認と、Zen 4とSDEでの照合 | 同上 |
-| x86 VNNI、BF16 | 同上 | Zen 4で測定（第7.2節、第7.3節）。VNNIはIce Lakeで要実測 |
+| x86 VNNI、BF16 | 同上 | Zen 4で測定（第7.2節、第7.3節）。VNNIはIce Lakeでも測定 |
 | x86 AMX | 代用品による論理の確認と、SDEでの照合 | なし（性能は仕様の上の議論に留める） |
 | x86 ACE | なし（仕様の紹介のみ。実装したハードウェアがない） | なし |
 | RISC-V Vector 1.0 | QEMUで照合（VLEN 4通り）。K3の2種類のコアでも照合 | SpacemiT K3で測定（第6.6節） |

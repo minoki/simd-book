@@ -118,6 +118,21 @@ x86の測定には、AMD Ryzen 9 7940HS（Zen 4、8コア16スレッド）のマ
 
 依存する整数加算の連鎖で測った周波数は、1コアで約5.14 GHz、8コアを同時に動かしても約5.0 GHzでした。測定では、すべて`taskset`で1つのコアに固定しています。仮想マシンなので、M4 Proのときと同じく、絶対値は参考程度に見てください。
 
+### Intel Ice Lakeのマシン
+
+Ice Lakeの測定には、Intel Core i5-1038NG7（4コア、2020年の13インチMacBook Pro）を使いました。OSはmacOS 26で、仮想マシンではありません。macOSの`gcc`はApple clangの別名で、本書ではApple clang 17でした。`make bench-x86`はそのまま動きます。依存する整数加算の連鎖で測った周波数は、1コアで約3.1 GHzでした（定格は2.0 GHz、ターボは最大3.8 GHz）。
+
+macOSには`/proc/cpuinfo`がありません。CPUの機能は`sysctl`で調べます。
+
+```sh
+sysctl hw.optional | grep avx512           # OS が使えると判断した AVX-512 の機能
+sysctl machdep.cpu.leaf7_features          # CPUID leaf 7 のビットを名前にしたもの
+```
+
+`hw.optional`に出るのはAVX-512の一部の機能だけなので、VNNIなどは`machdep.cpu.leaf7_features`で確かめます。`make bench-x86`は、Linuxでは`/proc/cpuinfo`を、macOSでは`machdep.cpu.features`と`machdep.cpu.leaf7_features`を見て、CPUが持たない拡張のカーネルを飛ばします。ただし、`leaf7_features`には、Ice Lakeが持っているはずのAVX512VBMI2が出てきませんでした。名前の表にない機能は出てこないようです。
+
+自分でCPUIDを読んで判定するときにも注意が必要です。macOSは、スレッドが最初にAVX-512の命令を実行するまで、XCR0のAVX-512のビットを立てません。最初の命令で例外が起きたところで、OSがそのスレッドのAVX-512の状態を保存するように切り替えて、命令を再実行します。そのため、Linuxでの定番の「CPUIDのビットとXGETBVでOSの対応を確かめる」方法では、使えるのに使えないと判定されることがあります。OSの対応は`hw.optional.avx512f`で確かめるのが確実です。
+
 ## A.4 Intel SDE
 
 手元の実機が対応していないx86の拡張は、Intel SDE（Software Development Emulator）で実行できます。QEMUと比べて、新しい命令セット拡張への対応が早いのが利点です。ただし、SDEはx86のホストでしか動きません。検証環境はaarch64なので、A.3節のZen 4のマシンでSDE 10.13.1を使いました。
