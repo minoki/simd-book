@@ -239,6 +239,7 @@ make check          # 上記すべて
 ```sh
 make bench-neon     # aarch64 の実機（M4 Pro など）。第6章と第7.4節
 make bench-sme      # SME を持つ実機（macOS の M4 など）。第8.5節
+make bench-accelerate  # macOS の Accelerate。第6.4.6節（bench-sme からも呼ばれる）
 make bench-x86      # x86-64 の実機。CPU の持つ拡張だけを測る。第6.3節、第7.2節、第7.3節
 make bench-rvv RVV_CORES="1 9"   # K3。X100 と A100 のコアを 1 つずつ。第6.6節
 make bench-ime IME_CORE=9        # K3。A100 のコア。第7.5節

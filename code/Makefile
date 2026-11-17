@@ -66,7 +66,7 @@ SME_MAC_ARCH   ?= -march=armv8-a+sme
 
 .PHONY: all check check-native check-x86 check-arm check-riscv check-gpu \
         bench bench-neon bench-sme bench-x86 bench-rvv bench-ime \
-        bench-metal bench-opencl bench-vulkan serve-webgpu \
+        bench-accelerate bench-metal bench-opencl bench-vulkan serve-webgpu \
         clean help
 
 all: check
@@ -84,6 +84,7 @@ help:
 	@echo "  bench          以下の bench-* をすべて実行"
 	@echo "  bench-neon     aarch64の実機でスカラー、自動ベクトル化、NEON、OpenBLAS、低精度の命令"
 	@echo "  bench-sme      SMEを持つ実機（Apple M4のmacOSなど）"
+	@echo "  bench-accelerate macOSのAccelerate（bench-smeからも呼ばれる）"
 	@echo "  bench-x86      x86-64の実機でAVX2、AVX-512、VNNI、BF16"
 	@echo "  bench-rvv      SpacemiT K3でRVV（RVV_CORES でコアを指定）"
 	@echo "  bench-ime      SpacemiT K3のA100コアでIME（IME_CORE でコアを指定）"
@@ -265,8 +266,22 @@ ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
 	# 外積命令のデータ型ごとのスループットと、スレッド数に対するスケーリング
 	$(CLANG) -std=c17 -O2 $(SME_MAC_ARCH)+sme-f64f64 -DWITH_SME_F64 accel/sme/sme_ukbench.c -lpthread -o $(BIN)/sme_ukbench
 	for t in 1 2 4 6 8 10 12 14; do $(BIN)/sme_ukbench $$t; done
+ifeq ($(shell uname -s),Darwin)
+	$(MAKE) bench-accelerate
+endif
 else
 	@echo "bench-sme: aarch64 ではないので飛ばす"
+endif
+
+# 第6.4.6節・第8.5節。macOS の Accelerate（cblas_sgemm）を、1 スレッドと既定のスレッド数で測る
+bench-accelerate: $(BIN)
+ifeq ($(shell uname -s),Darwin)
+	$(CLANG) $(MATMUL_OPT) $(call buildflags,$(CLANG) $(MATMUL_OPT) -framework Accelerate) \
+	    matmul/accelerate.c $(MATMUL_COMMON) -framework Accelerate -o $(BIN)/matmul_accelerate
+	VECLIB_MAXIMUM_THREADS=1 $(BIN)/matmul_accelerate $(BENCH_SIZES) 4096
+	$(BIN)/matmul_accelerate $(BENCH_SIZES) 4096
+else
+	@echo "bench-accelerate: macOS ではないので飛ばす"
 endif
 
 # 第6.3節。x86-64 の実機（Ice Lake / Zen 4）で走らせる

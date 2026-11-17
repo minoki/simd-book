@@ -73,7 +73,7 @@ SpacemiT K3は、本書にとって特別に都合の良いマシンです。ベ
 | 対象 | 検証環境での確認 | 性能 |
 | --- | --- | --- |
 | plain C、自動ベクトル化 | ネイティブで実行し、参照実装と照合 | 仮想マシンで測定（第6.2節） |
-| NEON（`FMLA`） | 同上 | 同上。macOSでも測定し、スケーリングはmacOSで測定（第6.4節） |
+| NEON（`FMLA`） | 同上 | 同上。macOSでも測定し、スケーリングとAccelerateとの比較はmacOSで測定（第6.4節） |
 | NEONの低精度（`SDOT`、`SMMLA`、`BFDOT`、`BFMMLA`） | 同上 | 同上（第7.4節） |
 | SVE、SVE2 | QEMUで照合（ベクトル長3通り） | 実機なし |
 | SME、SME2 | QEMUで照合（SVL 5通り）。M4 Pro（macOS）でも照合 | M4 Pro（macOS）で測定（第8.5節） |
