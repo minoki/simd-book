@@ -1,5 +1,5 @@
 [book]
-title = "SIMDと行列乗算覚え書き"
+title = "SIMDと行列乗算についてのノート"
 authors = ["ARATA Mizuki"]
 language = "ja"
 src = "src"
