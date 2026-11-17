@@ -1,6 +1,11 @@
 # 本書のコード例のビルドと検証。
 # コマンドの根拠は付録 A（すべて実測で確認したもの）。
 
+# MSYS2 の CLANG64 環境（Windows）には gcc がないので clang を使う
+ifneq ($(filter CLANG%,$(MSYSTEM)),)
+CC_NATIVE   ?= clang
+CXX_NATIVE  ?= clang++
+endif
 CC_NATIVE   ?= gcc
 CLANG       ?= clang
 CC_X86      ?= x86_64-linux-gnu-gcc
@@ -188,6 +193,20 @@ CXX_NATIVE ?= g++
 VK_SHADERS := naive tiled regtile
 GPU_COMMON := common/matmul_ref.c common/bench.c -lm
 
+# ヘッダの有無はコンパイラに聞く（/usr/include、/opt/homebrew/include、MSYS2 の /clang64/include など）
+has_header = $(shell printf '\043include <$(1)>\n' | $(CC_NATIVE) -E -x c - >/dev/null 2>&1 && echo yes)
+HAVE_CL_H     := $(call has_header,CL/cl.h)
+HAVE_VULKAN_H := $(call has_header,vulkan/vulkan.h)
+# リンクするライブラリは pkg-config に聞き、なければ既定の名前で。
+# Windows の Vulkan ローダーは vulkan-1 という名前
+ifneq ($(MSYSTEM),)
+VULKAN_LIBNAME := -lvulkan-1
+else
+VULKAN_LIBNAME := -lvulkan
+endif
+OPENCL_LIBS ?= $(or $(shell pkg-config --libs OpenCL 2>/dev/null),-lOpenCL)
+VULKAN_LIBS ?= $(or $(shell pkg-config --libs vulkan 2>/dev/null),$(VULKAN_LIBNAME))
+
 check-gpu: $(BIN)
 	@echo "== gpu =="
 	@if command -v $(NAGA) >/dev/null 2>&1; then \
@@ -196,13 +215,13 @@ check-gpu: $(BIN)
 	@if command -v $(GLSLANG) >/dev/null 2>&1; then \
 	    for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp >/dev/null || exit 1; done; \
 	    $(GLSLANG) -V --target-env vulkan1.3 -o $(BIN)/coopmat.spv gpu/vulkan/coopmat.comp >/dev/null || exit 1; \
-	    if [ -f /usr/include/vulkan/vulkan.h ]; then \
-	        $(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) -lvulkan -o $(BIN)/matmul_vk && \
+	    if [ -n '$(HAVE_VULKAN_H)' ]; then \
+	        $(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk && \
 	        MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk; \
 	    fi; \
 	else echo "glslangValidator が見つからないので Vulkan は飛ばす"; fi
-	@if [ -f /usr/include/CL/cl.h ]; then \
-	    $(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -lOpenCL -o $(BIN)/matmul_cl && \
+	@if [ -n '$(HAVE_CL_H)' ]; then \
+	    $(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) $(OPENCL_LIBS) -o $(BIN)/matmul_cl && \
 	    MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl; \
 	else echo "OpenCL のヘッダが見つからないので飛ばす"; fi
 	@if command -v $(DENO) >/dev/null 2>&1; then \
@@ -338,28 +357,30 @@ else
 	@echo "bench-metal: macOS ではないので飛ばす"
 endif
 
-# 第10.4節。OpenCL が使える実機（Radeon など）で走らせる
+# 第10.4節。OpenCL が使える実機（Radeon など）で走らせる。
+# Windows では MSYS2 の CLANG64 環境で、opencl-icd と opencl-headers を入れて走らせる
 bench-opencl: $(BIN)
-ifneq ($(wildcard /usr/include/CL/cl.h /opt/homebrew/include/CL/cl.h),)
-	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -lOpenCL -o $(BIN)/matmul_cl
-	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
-else
 ifeq ($(shell uname -s),Darwin)
 	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -framework OpenCL -o $(BIN)/matmul_cl
+	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
+else ifneq ($(HAVE_CL_H),)
+	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) $(OPENCL_LIBS) -o $(BIN)/matmul_cl
 	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
 else
 	@echo "bench-opencl: OpenCL のヘッダが見つからないので飛ばす"
 endif
-endif
 
-# 第10.7節。Vulkan が使える実機で走らせる。coopmat.spv は別のホストコードが要る（本文参照）
+# 第10.7節。Vulkan が使える実機で走らせる。coopmat.spv は別のホストコードが要る（本文参照）。
+# 単体 GPU を優先して選ぶ。別のデバイスで測るときは MATMUL_VK_DEVICE=番号 を与える
 bench-vulkan: $(BIN)
-ifneq ($(shell command -v $(GLSLANG)),)
-	for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp; done
-	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) -lvulkan -o $(BIN)/matmul_vk
-	MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk $(BENCH_SIZES) 4096
-else
+ifeq ($(shell command -v $(GLSLANG)),)
 	@echo "bench-vulkan: glslangValidator が見つからないので飛ばす"
+else ifeq ($(HAVE_VULKAN_H),)
+	@echo "bench-vulkan: Vulkan のヘッダが見つからないので飛ばす"
+else
+	for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp; done
+	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk
+	MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk $(BENCH_SIZES) 4096
 endif
 
 # 第10.5節。ブラウザで WebGPU 版を走らせるための配信

@@ -106,10 +106,25 @@ static void setup(const char *dir)
         .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, .pApplicationInfo = &app,
     };
     CHECK(vkCreateInstance(&ici, NULL, &instance));
-    uint32_t count = 1;
-    VkResult r = vkEnumeratePhysicalDevices(instance, &count, &phys);
+    /* 単体 GPU を優先する（Ryzen の内蔵 GPU と Radeon が並ぶ機械など）。
+     * MATMUL_VK_DEVICE で番号を指定することもできる */
+    VkPhysicalDevice devs[16];
+    uint32_t count = 16;
+    VkResult r = vkEnumeratePhysicalDevices(instance, &count, devs);
     if (r != VK_SUCCESS && r != VK_INCOMPLETE) CHECK(r);
+    if (count == 0) { fprintf(stderr, "no Vulkan device\n"); exit(1); }
+    const char *want = getenv("MATMUL_VK_DEVICE");
+    uint32_t pick = 0;
+    int found = 0;
     VkPhysicalDeviceProperties props;
+    for (uint32_t i = 0; i < count; i++) {
+        vkGetPhysicalDeviceProperties(devs[i], &props);
+        printf("# vulkan device %u: %s\n", i, props.deviceName);
+        if (!found && props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) { pick = i; found = 1; }
+    }
+    if (want) pick = (uint32_t)strtoul(want, NULL, 10);
+    if (pick >= count) { fprintf(stderr, "MATMUL_VK_DEVICE=%u is out of range\n", pick); exit(1); }
+    phys = devs[pick];
     vkGetPhysicalDeviceProperties(phys, &props);
     printf("# device: %s\n", props.deviceName);
     timestamp_period = props.limits.timestampPeriod;

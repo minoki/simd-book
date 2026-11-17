@@ -12,12 +12,26 @@
 #include <stdint.h>
 #include <time.h>
 
+#if defined(_WIN32)
+/* MinGW（MSYS2）の clock_gettime は winpthreads にあるので、Windows の API を直接使う */
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+static inline double now_sec(void)
+{
+    LARGE_INTEGER freq, t;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&t);
+    return (double)t.QuadPart / (double)freq.QuadPart;
+}
+#else
 static inline double now_sec(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
 }
+#endif
 
 /* 最適化による消去を防ぐ (付録 B.3) */
 static inline void do_not_optimize(void *p)
