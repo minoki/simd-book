@@ -157,13 +157,17 @@ static double measure(long (*fn)(long), int threads, long iters)
 int main(int argc, char **argv)
 {
     int threads = argc > 1 ? atoi(argv[1]) : 1;
-    long iters = argc > 2 ? atol(argv[2]) : 20000000;
+    /* 2000 万回では 1 回の測定が 10 ms 前後で終わり、クロックが上がりきらないうちに
+     * 終わることがあった（M4 Pro で 1 スレッドの FMLA がピークの半分に見えた）。
+     * 10 倍に増やし、測る前に同じ処理を一度走らせておく */
+    long iters = argc > 2 ? atol(argv[2]) : 200000000;
     if (threads < 1 || threads > 64) threads = 1;
     if (!__arm_has_sme()) {
         printf("# SME is not available on this machine\n");
         return 0;
     }
     printf("# SVL = %zu bits, threads = %d\n", (size_t)svcntsb() * 8, threads);
+    measure(neon_f32, threads, iters);       /* ウォームアップ。結果は捨てる */
     printf("op\tG MAC/s\n");
     printf("neon_fmla_f32\t%.1f\n", measure(neon_f32, threads, iters));
     printf("fmopa_f32\t%.1f\n", measure(mopa_f32, threads, iters / 4));

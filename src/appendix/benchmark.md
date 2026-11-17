@@ -82,7 +82,7 @@ GPUのdispatchは、非同期にキューに投入されます。完了を待た
 
 | API | 方法 |
 | --- | --- |
-| OpenCL | キューを`CL_QUEUE_PROFILING_ENABLE`付きで作り、dispatchのイベントから`CL_PROFILING_COMMAND_START`と`CL_PROFILING_COMMAND_END`を読む |
+| OpenCL | キューを`CL_QUEUE_PROFILING_ENABLE`付きで作り、dispatchのイベントから`CL_PROFILING_COMMAND_START`と`CL_PROFILING_COMMAND_END`を読む。macOSでは単位がナノ秒にならなかったので、ホスト側の時計と照合し、食い違えばホスト側の時計を使う（第10.4節） |
 | WebGPU | `timestamp-query`機能があれば、計算のパスの開始と終了にタイムスタンプを書かせて読み戻す。なければ`submit`から`onSubmittedWorkDone()`までをホストで測る |
 | Metal | コマンドバッファの完了後に`GPUStartTime`と`GPUEndTime`を読む |
 | Vulkan | `vkCmdWriteTimestamp`で前後にタイムスタンプを書き、`timestampPeriod`（1刻みのナノ秒数）を掛ける |

@@ -122,13 +122,37 @@ static double run(const struct kernel_info *ki, size_t l, size_t m, size_t n,
     CHECK(clGetEventProfilingInfo(first, CL_PROFILING_COMMAND_START, sizeof t_start, &t_start, NULL));
     CHECK(clGetEventProfilingInfo(last, CL_PROFILING_COMMAND_END, sizeof t_end, &t_end, NULL));
     // ANCHOR_END: run
+    double sec = (double)(t_end - t_start) * 1e-9 / reps;
+
+    /* イベントの時刻の単位がナノ秒でない実装がある（macOS の Apple Silicon では
+     * 約 41.7 ns 刻みの値が返り、41.7 倍速く見えた）。ホストの時計でも測り直し、
+     * 大きく食い違うならホストの時計を使う。ホストの時計は起動の時間を含むので
+     * 少し長めに出るが、桁が違うことはない */
+    if (reps > 1) {
+        CHECK(clFinish(queue));
+        double h0 = now_sec();
+        for (int r = 0; r < reps; r++)
+            CHECK(clEnqueueNDRangeKernel(queue, kernel, 2, NULL, global, local, 0, NULL, NULL));
+        CHECK(clFinish(queue));
+        double host = (now_sec() - h0) / reps;
+        if (sec < 0.5 * host) {
+            static int warned = 0;
+            if (!warned) {
+                printf("# warning: event profiling (%.3g s) disagrees with host clock (%.3g s); using host clock\n",
+                       sec, host);
+                warned = 1;
+            }
+            sec = host;
+        }
+    }
+
     if (last != first) clReleaseEvent(last);
     clReleaseEvent(first);
     clReleaseKernel(kernel);
     clReleaseMemObject(bufA);
     clReleaseMemObject(bufB);
     clReleaseMemObject(bufC);
-    return (double)(t_end - t_start) * 1e-9 / reps;
+    return sec;
 }
 
 static const size_t check_sizes[][3] = {
