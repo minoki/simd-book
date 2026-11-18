@@ -13,7 +13,7 @@
 | API | 本書での検証 | 性能の測定 |
 | --- | --- | --- |
 | OpenCL | PoCL（CPUで動くOpenCLの実装）で正当性を確認。M4 Pro（macOS）とRadeon 780M（Windows）でも照合 | M4 ProとRadeon 780Mで測定 |
-| WebGPU | Deno（`deno run --unstable-webgpu`）とlavapipeで正当性を確認。M4 ProのFirefoxとSafariでも照合 | M4 Pro（Firefox、Safari）で測定。Radeonのブラウザで要実測 |
+| WebGPU | Deno（`deno run --unstable-webgpu`）とlavapipeで正当性を確認。M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）でも照合 | M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）で測定 |
 | Metal | `simdgroup_matrix`版の論理をC++の模型で確認。M4 Pro（macOS）で実行して照合 | M4 Proで測定 |
 | Vulkan | lavapipe（MesaのソフトウェアによるVulkanの実装）で正当性を確認。APIの使い方は検証レイヤで確認。Radeon 780M（Windows）でも照合 | Radeon 780Mで測定 |
 
@@ -258,7 +258,12 @@ C++をもとにしたMSLでは、副作用のない無限ループは未定義�
 
 なお、Firefoxでは`timestamp-query`の値が当てにならず、`n`が小さいとパスの開始と終了が同じ時刻になりました。ホスト側の時計に切り替えても、完了の通知がおよそ100ミリ秒刻みでしか届かないようで、`n = 1024`までは、どのカーネルも同じ時間に見えてしまいました。そこで、ホスト側の時計で測るときは、全体が1秒以上かかるまで投入を繰り返すことにしました。表10-5のFirefoxの値は、こうして測ったものです。第10.4節のmacOSのOpenCLと同じく、計測の手段そのものを疑ってかかる必要があります。
 
-> **[要実測]** Radeon 780M（Windows）のブラウザでも`index.html`を開いて測り、ブラウザとOSのバージョンを併記する。10.7節のVulkanの数値と比べ、WebGPUの層を通すことでどれだけ失うかを見る。
+Radeon 780M（Windows）では、Firefox 160とChrome 158で測りました。`n = 2048`での結果は次の通りです。
+
+- WindowsのFirefoxは、WGSLをnagaでHLSLに変換し、Direct3D 12の上で動かします。HLSLへの変換でも、回数の上限つきの`while(true)`は同じように出力されます。レジスタタイリング版は223 GFLOP/s、`regtile_unroll`は920 GFLOP/sで、展開の効果は4.1倍でした。バックエンドがMetalでもDirect3D 12でも、nagaを通すなら手で展開することが効くわけです。
+- Chrome（WebGPUの実装はDawn）では、レジスタタイリング版が展開しなくても1702 GFLOP/sに達し、`regtile_unroll`（1641 GFLOP/s）とほとんど変わりませんでした。同じマシンのVulkan（1292 GFLOP/s）より速く、OpenCL（1678 GFLOP/s）と同じ水準です（表10-7）。
+
+展開が要るかどうかは、ブラウザ、つまりWGSLの変換器次第ということになります。それでも、Chromeでも展開して損をすることはほとんどないので、手で展開しておくのが安全でしょう。なお、Firefoxでは`n = 1024`で4つのカーネルがそろって`n = 512`の半分以下に落ちました（`regtile_unroll`では1054から427 GFLOP/s）。原因は調べていません。
 
 ## 10.6 Metal／MSL
 
@@ -420,7 +425,7 @@ Radeon 780M（Ryzen 9 7940HSの内蔵GPU。RDNA3で、12個のCUを持つ）で�
 | 動く範囲 | 広い（品質にばらつき） | ブラウザとネイティブ | Appleのみ | 広い |
 | 行列演算ユニット | なし | 実験的（subgroup matrix） | `simdgroup_matrix` | `VK_KHR_cooperative_matrix` |
 | 追試のしやすさ | 中 | 高 | 高（Macがあれば） | 低 |
-| 本書での測定機 | M4 ProとRadeon 780M | M4 ProとRadeon | M4 Pro | Radeon 780M |
+| 本書での測定機 | M4 ProとRadeon 780M | M4 ProとRadeon 780M | M4 Pro | Radeon 780M |
 
 ホスト側の行数は、第9.6節の5つの手順（デバイスの準備からGPU側の時間の計測まで）にあたる関数の行数で、空行とコメントは除いています。検証と、計測のための繰り返しの部分は含みません。Vulkanの行数が特に多いのは、他のAPIではドライバが決めていること（メモリの種類、レイアウト、コマンド間の同期）を、すべてプログラマが書くからです。その代わり、動作を細かく制御できます。
 
