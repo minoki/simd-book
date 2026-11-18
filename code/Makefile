@@ -217,7 +217,8 @@ check-gpu: $(BIN)
 	    $(GLSLANG) -V --target-env vulkan1.3 -o $(BIN)/coopmat.spv gpu/vulkan/coopmat.comp >/dev/null || exit 1; \
 	    if [ -n '$(HAVE_VULKAN_H)' ]; then \
 	        $(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk && \
-	        MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk; \
+	        MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk && \
+	        $(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk_coopmat.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk_coopmat; \
 	    fi; \
 	else echo "glslangValidator が見つからないので Vulkan は飛ばす"; fi
 	@if [ -n '$(HAVE_CL_H)' ]; then \
@@ -370,7 +371,7 @@ else
 	@echo "bench-opencl: OpenCL のヘッダが見つからないので飛ばす"
 endif
 
-# 第10.7節。Vulkan が使える実機で走らせる。coopmat.spv は別のホストコードが要る（本文参照）。
+# 第10.7節。Vulkan が使える実機で走らせる。coopmat 版は VK_KHR_cooperative_matrix を持つ GPU でだけ測る。
 # 単体 GPU を優先して選ぶ。別のデバイスで測るときは MATMUL_VK_DEVICE=番号 を与える
 bench-vulkan: $(BIN)
 ifeq ($(shell command -v $(GLSLANG)),)
@@ -381,6 +382,10 @@ else
 	for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp; done
 	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk
 	MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk $(BENCH_SIZES) 4096
+	$(GLSLANG) -V --target-env vulkan1.3 -o $(BIN)/coopmat.spv gpu/vulkan/coopmat.comp
+	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk_coopmat.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk_coopmat
+	# 拡張がなければ終了コード 2 で終わるので、失敗しても先へ進む
+	-MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk_coopmat $(BENCH_SIZES) 4096
 endif
 
 # 第10.5節。ブラウザで WebGPU 版を走らせるための配信
