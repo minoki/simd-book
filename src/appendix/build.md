@@ -193,7 +193,7 @@ SMEは事情が違い、仮想マシンの中では使えません。`__arm_has_
 | WGSL | naga（`naga-cli`） | 文法と型を検証 |
 | Metal | なし | `simdgroup_matrix`版だけ、C++の模型で論理を確認（A.8節） |
 
-lavapipeは`VK_KHR_cooperative_matrix`に対応していないので、第10.7節のcooperative matrixのシェーダについては、コンパイルと`spirv-val`による検証だけを行いました。どの実装もCPUで動くので、性能の数値には意味がありません。
+lavapipeは`VK_KHR_cooperative_matrix`に対応していないので、第10.7節のcooperative matrixのシェーダについては、検証環境ではコンパイルと`spirv-val`による検証だけを行いました（実行はRadeon 780Mで行いました）。どの実装もCPUで動くので、性能の数値には意味がありません。
 
 ## A.8 実行できない命令の論理を確かめる
 

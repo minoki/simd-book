@@ -1,6 +1,6 @@
 // 10.7 VK_KHR_cooperative_matrix を使う版。A と B は f16、累算は f32。
 // subgroup 1 つが C の 16 × 16 のタイルを 1 枚担当する。l, m, n は 16 の倍数を仮定する。
-// lavapipe はこの拡張を持たないので、本書ではコンパイルの確認だけ（実行は要実測）
+// lavapipe はこの拡張を持たないので、検証環境ではコンパイルの確認だけ。実行は Radeon 780M で行った
 #version 450
 #extension GL_KHR_cooperative_matrix : require
 #extension GL_KHR_memory_scope_semantics : require
