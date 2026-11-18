@@ -41,11 +41,14 @@ void tiled(uint l, uint m, uint n,
 // ANCHOR_END: tiled
 
 // ANCHOR: regtile
-#define BM 64
-#define BN 64
-#define BK 16
+/* TM × TN は -DTM=2 などで変えられる（10.3節の表10-4）。workgroup は 16 × 16 のまま */
+#ifndef TM
 #define TM 4
-#define TN 4
+#endif
+#define TN TM
+#define BM (16 * TM)
+#define BN (16 * TN)
+#define BK 16
 
 __kernel __attribute__((reqd_work_group_size(16, 16, 1)))
 void regtile(uint l, uint m, uint n,
@@ -57,7 +60,7 @@ void regtile(uint l, uint m, uint n,
     uint tx = get_local_id(0), ty = get_local_id(1), tid = ty * 16 + tx;
     float acc[TM][TN] = { { 0.0f } };
     for (uint kt = 0; kt < m; kt += BK) {
-        for (uint r = 0; r < 4; r++) {
+        for (uint r = 0; r < BM * BK / 256; r++) {    /* BM = BN なので B も同じ回数 */
             uint idx = tid + 256 * r;
             uint ar = row0 + idx / BK, ak = kt + idx % BK;
             As[idx / BK][idx % BK] = (ar < l && ak < m) ? a[ar * m + ak] : 0.0f;

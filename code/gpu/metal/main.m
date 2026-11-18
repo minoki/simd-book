@@ -23,15 +23,21 @@ struct kernel_info {
     NSUInteger block;           /* threadgroup 1 つが担当する C のブロックの大きさ */
     NSUInteger threads_x, threads_y;
     NSUInteger multiple;        /* l と n がこの倍数でないと使えない（simdmat 版） */
+    int tm;                     /* 0 以外なら TM=tm を与えてコンパイルし直したものを使う（10.3節の表10-4） */
+    const char *label;          /* 出力に使う名前（NULL なら name） */
 };
 
 static const struct kernel_info kernels[] = {
-    { "naive",   16, 16, 16, 1 },
-    { "tiled",   16, 16, 16, 1 },
-    { "regtile", 64, 16, 16, 1 },
-    { "simdmat", 32, 128, 1, 32 },
+    { "naive",   16, 16, 16, 1, 0, NULL },
+    { "tiled",   16, 16, 16, 1, 0, NULL },
+    { "regtile", 64, 16, 16, 1, 0, NULL },
+    { "simdmat", 32, 128, 1, 32, 0, NULL },
+    { "regtile", 16, 16, 16, 1, 1, "regtile_1x1" },
+    { "regtile", 32, 16, 16, 1, 2, "regtile_2x2" },
+    { "regtile", 128, 16, 16, 1, 8, "regtile_8x8" },
 };
 #define NKERNELS (sizeof kernels / sizeof kernels[0])
+#define LABEL(k) ((k)->label ? (k)->label : (k)->name)
 
 static id<MTLDevice> device;
 static id<MTLCommandQueue> queue;
@@ -52,9 +58,23 @@ static void setup(NSString *path)
     id<MTLLibrary> lib = [device newLibraryWithSource:src options:nil error:&err];
     if (!lib) { fprintf(stderr, "%s\n", err.description.UTF8String); exit(1); }
     for (size_t k = 0; k < NKERNELS; k++) {
-        id<MTLFunction> fn = [lib newFunctionWithName:@(kernels[k].name)];
+        id<MTLLibrary> l = lib;
+        if (kernels[k].tm) {
+            /* TM を変えた版は、マクロを与えて同じソースをコンパイルし直す */
+            MTLCompileOptions *opt = [MTLCompileOptions new];
+            opt.preprocessorMacros = @{ @"TM" : @(kernels[k].tm) };
+            l = [device newLibraryWithSource:src options:opt error:&err];
+            if (!l) { fprintf(stderr, "%s\n", err.description.UTF8String); exit(1); }
+        }
+        id<MTLFunction> fn = [l newFunctionWithName:@(kernels[k].name)];
         pipelines[k] = [device newComputePipelineStateWithFunction:fn error:&err];
         if (!pipelines[k]) { fprintf(stderr, "%s\n", err.description.UTF8String); exit(1); }
+        /* レジスタが足りないと、threadgroup に置けるスレッドの数の上限が下がる */
+        if (strcmp(kernels[k].name, "regtile") == 0)
+            printf("# %s: maxTotalThreadsPerThreadgroup %lu, threadExecutionWidth %lu, static threadgroup memory %lu bytes\n",
+                   LABEL(&kernels[k]), (unsigned long)pipelines[k].maxTotalThreadsPerThreadgroup,
+                   (unsigned long)pipelines[k].threadExecutionWidth,
+                   (unsigned long)pipelines[k].staticThreadgroupMemoryLength);
     }
 }
 // ANCHOR_END: setup
@@ -120,12 +140,12 @@ int main(int argc, char **argv)
                 matmul_ref(l, m, n, (float (*)[n])r, (const float (*)[m])a, (const float (*)[n])b);
                 run(k, l, m, n, c, a, b, 1);
                 if (!exactly_equal((size_t)l * n, c, r)) {
-                    printf("# FAIL %s: l=%u m=%u n=%u\n", kernels[k].name, l, m, n);
+                    printf("# FAIL %s: l=%u m=%u n=%u\n", LABEL(&kernels[k]), l, m, n);
                     kok = 0;
                 }
                 free(a); free(b); free(c); free(r);
             }
-            printf("# check %-24s %s\n", kernels[k].name, kok ? "OK" : "FAIL");
+            printf("# check %-24s %s\n", LABEL(&kernels[k]), kok ? "OK" : "FAIL");
             ok &= kok;
         }
         if (!ok) return 1;
@@ -140,7 +160,7 @@ int main(int argc, char **argv)
                 if (kernels[k].multiple > 1 && n % kernels[k].multiple) continue;
                 run(k, n, n, n, c, a, b, 1);                /* 1 回目は捨てる */
                 double sec = run(k, n, n, n, c, a, b, 10);
-                printf("%u\t%s\t%.1f\n", n, kernels[k].name, gemm_gflops(n, sec));
+                printf("%u\t%s\t%.1f\n", n, LABEL(&kernels[k]), gemm_gflops(n, sec));
             }
             free(a); free(b); free(c);
         }

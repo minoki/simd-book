@@ -50,7 +50,11 @@ kernel void tiled(device const float *a [[buffer(0)]],
 // ANCHOR_END: tiled
 
 // ANCHOR: regtile
-constant constexpr uint BM = 64, BN = 64, BK = 16, TM = 4, TN = 4;
+// TM × TN は、ホストが preprocessorMacros で TM を与えて変える（10.3節の表10-4）
+#ifndef TM
+#define TM 4
+#endif
+constant constexpr uint TN = TM, BM = 16 * TM, BN = 16 * TN, BK = 16;
 
 kernel void regtile(device const float *a [[buffer(0)]],
                     device const float *b [[buffer(1)]],
@@ -65,7 +69,7 @@ kernel void regtile(device const float *a [[buffer(0)]],
     uint row0 = wid.y * BM, col0 = wid.x * BN;
     float acc[TM][TN] = {};
     for (uint kt = 0; kt < d.m; kt += BK) {
-        for (uint r = 0; r < 4; r++) {
+        for (uint r = 0; r < BM * BK / 256; r++) {    // BM = BN なので B も同じ回数
             uint idx = tid + 256 * r;
             uint ar = row0 + idx / BK, ak = kt + idx % BK;
             As[idx / BK][idx % BK] = (ar < d.l && ak < d.m) ? a[ar * d.m + ak] : 0.0f;

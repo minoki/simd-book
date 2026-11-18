@@ -1,10 +1,13 @@
 // 10.7 レジスタタイリング（GLSL）
 #version 450
-#define BM 64
-#define BN 64
-#define BK 16
+/* TM × TN は -DTM=2 などで変えられる（10.3節の表10-4）。workgroup は 16 × 16 のまま */
+#ifndef TM
 #define TM 4
-#define TN 4
+#endif
+#define TN TM
+#define BM (16 * TM)
+#define BN (16 * TN)
+#define BK 16
 layout(local_size_x = 16, local_size_y = 16) in;
 
 layout(std430, binding = 0) readonly  buffer BufA { float a[]; };
@@ -24,7 +27,7 @@ void main()
         for (uint j = 0; j < TN; j++)
             acc[i][j] = 0.0;
     for (uint kt = 0; kt < m; kt += BK) {
-        for (uint r = 0; r < 4; r++) {
+        for (uint r = 0; r < BM * BK / 256; r++) {    /* BM = BN なので B も同じ回数 */
             uint idx = tid + 256 * r;
             uint ar = row0 + idx / BK, ak = kt + idx % BK;
             As[idx / BK][idx % BK] = (ar < l && ak < m) ? a[ar * m + ak] : 0.0;

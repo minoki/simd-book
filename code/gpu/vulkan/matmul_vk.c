@@ -22,6 +22,9 @@ struct kernel_info {
 
 static struct kernel_info kernels[] = {
     { "naive", 16, VK_NULL_HANDLE }, { "tiled", 16, VK_NULL_HANDLE }, { "regtile", 64, VK_NULL_HANDLE },
+    /* TM × TN を変えた版（10.3節の表10-4）。regtile.comp を -DTM=... でコンパイルしたもの */
+    { "regtile_1x1", 16, VK_NULL_HANDLE }, { "regtile_2x2", 32, VK_NULL_HANDLE },
+    { "regtile_8x8", 128, VK_NULL_HANDLE },
 };
 #define NKERNELS (sizeof kernels / sizeof kernels[0])
 
@@ -36,6 +39,7 @@ static VkDescriptorPool desc_pool;
 static VkCommandPool cmd_pool;
 static VkQueryPool query_pool;
 static float timestamp_period;      /* タイムスタンプの 1 刻みが何ナノ秒か */
+static int have_exec_props;         /* VK_KHR_pipeline_executable_properties を有効にできたか */
 
 struct buffer {
     VkBuffer buf;
@@ -96,6 +100,85 @@ static void *read_file(const char *path, size_t *len)
     return p;
 }
 
+/* シェーダのコンパイラの統計（レジスタの数など）を見るための拡張。あれば有効にする */
+static void enable_exec_props(VkDeviceCreateInfo *dci)
+{
+    static const char *ext = VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_EXTENSION_NAME;
+    static VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR feat = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_EXECUTABLE_PROPERTIES_FEATURES_KHR,
+    };
+    uint32_t n = 0;
+    vkEnumerateDeviceExtensionProperties(phys, NULL, &n, NULL);
+    VkExtensionProperties *props = malloc(n * sizeof *props);
+    vkEnumerateDeviceExtensionProperties(phys, NULL, &n, props);
+    for (uint32_t i = 0; i < n; i++)
+        if (strcmp(props[i].extensionName, ext) == 0) have_exec_props = 1;
+    free(props);
+    if (!have_exec_props) return;
+    VkPhysicalDeviceFeatures2 f2 = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &feat };
+    vkGetPhysicalDeviceFeatures2(phys, &f2);
+    if (!feat.pipelineExecutableInfo) { have_exec_props = 0; return; }
+    dci->enabledExtensionCount = 1;
+    dci->ppEnabledExtensionNames = &ext;
+    dci->pNext = &feat;
+}
+
+/* 統計を取るためにパイプラインを作り直し、ドライバが報告する値をすべて印字する */
+static void report_stats(const char *dir, const char *name)
+{
+    if (!have_exec_props) return;
+    PFN_vkGetPipelineExecutablePropertiesKHR get_props = (PFN_vkGetPipelineExecutablePropertiesKHR)
+        vkGetDeviceProcAddr(device, "vkGetPipelineExecutablePropertiesKHR");
+    PFN_vkGetPipelineExecutableStatisticsKHR get_stats = (PFN_vkGetPipelineExecutableStatisticsKHR)
+        vkGetDeviceProcAddr(device, "vkGetPipelineExecutableStatisticsKHR");
+    if (!get_props || !get_stats) return;
+    char path[1024];
+    snprintf(path, sizeof path, "%s/%s.spv", dir, name);
+    size_t len;
+    void *code = read_file(path, &len);
+    VkShaderModuleCreateInfo smci = {
+        .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, .codeSize = len, .pCode = code,
+    };
+    VkShaderModule module;
+    CHECK(vkCreateShaderModule(device, &smci, NULL, &module));
+    VkComputePipelineCreateInfo cpci = {
+        .sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
+        .flags = VK_PIPELINE_CREATE_CAPTURE_STATISTICS_BIT_KHR,
+        .stage = { .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+                   .stage = VK_SHADER_STAGE_COMPUTE_BIT, .module = module, .pName = "main" },
+        .layout = pipeline_layout,
+    };
+    VkPipeline pipeline;
+    CHECK(vkCreateComputePipelines(device, VK_NULL_HANDLE, 1, &cpci, NULL, &pipeline));
+    VkPipelineInfoKHR pi = { .sType = VK_STRUCTURE_TYPE_PIPELINE_INFO_KHR, .pipeline = pipeline };
+    uint32_t nexec = 0;
+    CHECK(get_props(device, &pi, &nexec, NULL));
+    for (uint32_t e = 0; e < nexec; e++) {
+        VkPipelineExecutableInfoKHR ei = {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_INFO_KHR, .pipeline = pipeline, .executableIndex = e,
+        };
+        uint32_t nstat = 0;
+        CHECK(get_stats(device, &ei, &nstat, NULL));
+        VkPipelineExecutableStatisticKHR *st = calloc(nstat, sizeof *st);
+        for (uint32_t i = 0; i < nstat; i++) st[i].sType = VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_STATISTIC_KHR;
+        CHECK(get_stats(device, &ei, &nstat, st));
+        for (uint32_t i = 0; i < nstat; i++) {
+            printf("# stats %s: %s = ", name, st[i].name);
+            switch (st[i].format) {
+            case VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_BOOL32_KHR:  printf("%s\n", st[i].value.b32 ? "true" : "false"); break;
+            case VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_INT64_KHR:   printf("%lld\n", (long long)st[i].value.i64); break;
+            case VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_UINT64_KHR:  printf("%llu\n", (unsigned long long)st[i].value.u64); break;
+            case VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_FLOAT64_KHR: printf("%g\n", st[i].value.f64); break;
+            default: printf("?\n"); break;
+            }
+        }
+        free(st);
+    }
+    vkDestroyPipeline(device, pipeline, NULL);
+    vkDestroyShaderModule(device, module, NULL);
+    free(code);
+}
+
 static void setup(const char *dir)
 {
     /* 1. インスタンス、物理デバイス、計算のできるキュー、論理デバイス */
@@ -142,6 +225,7 @@ static void setup(const char *dir)
     VkDeviceCreateInfo dci = {
         .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .queueCreateInfoCount = 1, .pQueueCreateInfos = &qci,
     };
+    enable_exec_props(&dci);
     CHECK(vkCreateDevice(phys, &dci, NULL, &device));
     vkGetDeviceQueue(device, queue_family, 0, &queue);
 
@@ -315,6 +399,8 @@ int main(int argc, char **argv)
 {
     const char *dir = getenv("MATMUL_VK_DIR");
     setup(dir ? dir : ".");
+    for (size_t k = 0; k < NKERNELS; k++)
+        if (strncmp(kernels[k].name, "regtile", 7) == 0) report_stats(dir ? dir : ".", kernels[k].name);
 
     int ok = 1;
     for (size_t k = 0; k < NKERNELS; k++) {

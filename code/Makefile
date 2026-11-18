@@ -191,6 +191,8 @@ GLSLANG  ?= glslangValidator
 DENO     ?= deno
 CXX_NATIVE ?= g++
 VK_SHADERS := naive tiled regtile
+# 表10-4 のための、TM × TN を変えたレジスタタイリング版（4 × 4 は regtile そのもの）
+VK_REGTILE_TM := 1 2 8
 GPU_COMMON := common/matmul_ref.c common/bench.c -lm
 
 # ヘッダの有無はコンパイラに聞く（/usr/include、/opt/homebrew/include、MSYS2 の /clang64/include など）
@@ -214,6 +216,7 @@ check-gpu: $(BIN)
 	else echo "naga が見つからないので WGSL の検証は飛ばす（cargo install naga-cli）"; fi
 	@if command -v $(GLSLANG) >/dev/null 2>&1; then \
 	    for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp >/dev/null || exit 1; done; \
+	    for t in $(VK_REGTILE_TM); do $(GLSLANG) -V --target-env vulkan1.1 -DTM=$$t -o $(BIN)/regtile_$${t}x$$t.spv gpu/vulkan/regtile.comp >/dev/null || exit 1; done; \
 	    $(GLSLANG) -V --target-env vulkan1.3 -o $(BIN)/coopmat.spv gpu/vulkan/coopmat.comp >/dev/null || exit 1; \
 	    if [ -n '$(HAVE_VULKAN_H)' ]; then \
 	        $(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk && \
@@ -380,6 +383,7 @@ else ifeq ($(HAVE_VULKAN_H),)
 	@echo "bench-vulkan: Vulkan のヘッダが見つからないので飛ばす"
 else
 	for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp; done
+	for t in $(VK_REGTILE_TM); do $(GLSLANG) -V --target-env vulkan1.1 -DTM=$$t -o $(BIN)/regtile_$${t}x$$t.spv gpu/vulkan/regtile.comp; done
 	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk
 	MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk $(BENCH_SIZES) 4096
 	$(GLSLANG) -V --target-env vulkan1.3 -o $(BIN)/coopmat.spv gpu/vulkan/coopmat.comp

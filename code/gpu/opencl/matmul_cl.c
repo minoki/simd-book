@@ -21,11 +21,19 @@
 struct kernel_info {
     const char *name;
     size_t block;           /* workgroup 1 つが担当する C のブロックの大きさ */
+    int tm;                 /* 0 以外なら -DTM=tm でコンパイルし直したものを使う（10.3節の表10-4） */
+    const char *label;      /* 出力に使う名前（NULL なら name） */
+    cl_program program;
 };
 
-static const struct kernel_info kernels[] = {
-    { "naive", 16 }, { "tiled", 16 }, { "regtile", 64 },
+static struct kernel_info kernels[] = {
+    { .name = "naive", .block = 16 }, { .name = "tiled", .block = 16 }, { .name = "regtile", .block = 64 },
+    { .name = "regtile", .block = 16,  .tm = 1, .label = "regtile_1x1" },
+    { .name = "regtile", .block = 32,  .tm = 2, .label = "regtile_2x2" },
+    { .name = "regtile", .block = 128, .tm = 8, .label = "regtile_8x8" },
 };
+#define NKERNELS (sizeof kernels / sizeof kernels[0])
+#define LABEL(k) ((k)->label ? (k)->label : (k)->name)
 
 static cl_context context;
 static cl_command_queue queue;
@@ -77,6 +85,45 @@ static void setup(const char *source_path)
 }
 // ANCHOR_END: setup
 
+/* TM を変えた版は、同じソースを -DTM=... でコンパイルし直した別のプログラムから取る。
+ * private メモリ（レジスタから溢れた分）の大きさも報告する */
+static void build_variants(const char *source_path)
+{
+    cl_device_id device;
+    CHECK(clGetContextInfo(context, CL_CONTEXT_DEVICES, sizeof device, &device, NULL));
+    char *src = read_file(source_path);
+    for (size_t k = 0; k < NKERNELS; k++) {
+        struct kernel_info *ki = &kernels[k];
+        if (ki->tm == 0) {
+            ki->program = program;
+        } else {
+            char options[32];
+            snprintf(options, sizeof options, "-DTM=%d", ki->tm);
+            cl_int err;
+            ki->program = clCreateProgramWithSource(context, 1, (const char **)&src, NULL, &err);
+            CHECK(err);
+            if (clBuildProgram(ki->program, 1, &device, options, NULL, NULL) != CL_SUCCESS) {
+                char log[16384];
+                clGetProgramBuildInfo(ki->program, device, CL_PROGRAM_BUILD_LOG, sizeof log, log, NULL);
+                fprintf(stderr, "%s: %s\n", LABEL(ki), log);
+                exit(1);
+            }
+        }
+        if (strcmp(ki->name, "regtile") == 0) {
+            cl_int err;
+            cl_kernel kernel = clCreateKernel(ki->program, ki->name, &err);
+            CHECK(err);
+            cl_ulong priv = 0, local = 0;
+            CHECK(clGetKernelWorkGroupInfo(kernel, device, CL_KERNEL_PRIVATE_MEM_SIZE, sizeof priv, &priv, NULL));
+            CHECK(clGetKernelWorkGroupInfo(kernel, device, CL_KERNEL_LOCAL_MEM_SIZE, sizeof local, &local, NULL));
+            printf("# %s: private memory %llu bytes, local memory %llu bytes\n",
+                   LABEL(ki), (unsigned long long)priv, (unsigned long long)local);
+            clReleaseKernel(kernel);
+        }
+    }
+    free(src);
+}
+
 /* C = A · B を走らせる。reps 回 dispatch して、1 回あたりの秒数を返す */
 static double run(const struct kernel_info *ki, size_t l, size_t m, size_t n,
                   float *c, const float *a, const float *b, int reps)
@@ -94,7 +141,7 @@ static double run(const struct kernel_info *ki, size_t l, size_t m, size_t n,
     CHECK(err);
 
     /* 4. 引数を設定して dispatch する。大域の大きさは block の倍数に切り上げる */
-    cl_kernel kernel = clCreateKernel(program, ki->name, &err);
+    cl_kernel kernel = clCreateKernel(ki->program, ki->name, &err);
     CHECK(err);
     cl_uint ul = (cl_uint)l, um = (cl_uint)m, un = (cl_uint)n;
     CHECK(clSetKernelArg(kernel, 0, sizeof ul, &ul));
@@ -165,9 +212,10 @@ int main(int argc, char **argv)
     char path[1024];
     snprintf(path, sizeof path, "%s/matmul.cl", dir ? dir : ".");
     setup(path);
+    build_variants(path);
 
     int ok = 1;
-    for (size_t ki = 0; ki < sizeof kernels / sizeof kernels[0]; ki++) {
+    for (size_t ki = 0; ki < NKERNELS; ki++) {
         int kok = 1;
         for (size_t s = 0; s < sizeof check_sizes / sizeof check_sizes[0]; s++) {
             size_t l = check_sizes[s][0], m = check_sizes[s][1], n = check_sizes[s][2];
@@ -177,12 +225,12 @@ int main(int argc, char **argv)
             matmul_ref(l, m, n, (float (*)[n])r, (const float (*)[m])a, (const float (*)[n])b);
             run(&kernels[ki], l, m, n, c, a, b, 1);
             if (!exactly_equal(l * n, c, r)) {
-                printf("# FAIL %s: l=%zu m=%zu n=%zu\n", kernels[ki].name, l, m, n);
+                printf("# FAIL %s: l=%zu m=%zu n=%zu\n", LABEL(&kernels[ki]), l, m, n);
                 kok = 0;
             }
             free(a); free(b); free(c); free(r);
         }
-        printf("# check %-24s %s\n", kernels[ki].name, kok ? "OK" : "FAIL");
+        printf("# check %-24s %s\n", LABEL(&kernels[ki]), kok ? "OK" : "FAIL");
         ok &= kok;
     }
     if (!ok) return 1;
@@ -193,10 +241,10 @@ int main(int argc, char **argv)
         float *a = malloc(n * n * 4), *b = malloc(n * n * 4), *c = malloc(n * n * 4);
         fill_random(n * n, a, 3);
         fill_random(n * n, b, 4);
-        for (size_t ki = 0; ki < sizeof kernels / sizeof kernels[0]; ki++) {
+        for (size_t ki = 0; ki < NKERNELS; ki++) {
             run(&kernels[ki], n, n, n, c, a, b, 1);             /* 1 回目は捨てる */
             double sec = run(&kernels[ki], n, n, n, c, a, b, 10);
-            printf("%zu\t%s\t%.1f\n", n, kernels[ki].name, gemm_gflops(n, sec));
+            printf("%zu\t%s\t%.1f\n", n, LABEL(&kernels[ki]), gemm_gflops(n, sec));
         }
         free(a); free(b); free(c);
     }
