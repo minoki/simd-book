@@ -33,7 +33,7 @@
 | Intel Ice Lake | SSEからAVX-512、VNNI |
 | AMD Zen 4 | SSEからAVX-512、VNNI、BF16 |
 | SpacemiT K3 | RVV 1.0（X100コアはVLEN=256、A100コアはVLEN=1024）、SpacemiT IME（本書のカーネルはA100コア用） |
-| AMD Radeon | OpenCL、Vulkan、WebGPU（ブラウザ） |
+| AMD Radeon 780M（Ryzen 9 7940HS、Windows） | OpenCL、Vulkan、WebGPU（ブラウザ） |
 | Intel SDE | AMXなど、手元の実機にないx86の拡張（A.4節） |
 
 ## A.2 必要なパッケージ
@@ -248,6 +248,12 @@ make bench-opencl   # OpenCL が使えるマシン（Radeon など）。第10.4�
 make bench-vulkan   # Vulkan が使えるマシン。第10.7節
 make serve-webgpu   # ブラウザで WebGPU 版を開くための配信。第10.5節
 make bench          # 上記を順に（使えないものは飛ばす）
+```
+
+Windowsでは、MSYS2のCLANG64環境で`make bench-opencl`と`make bench-vulkan`を走らせました。必要なパッケージは次の通りです。Vulkan版は単体GPUを優先して選びます。別のデバイスで測るときは、`MATMUL_VK_DEVICE`に番号を与えてください。
+
+```sh
+pacman -S make mingw-w64-clang-x86_64-{clang,pkgconf,opencl-icd,opencl-headers,vulkan-loader,vulkan-headers,glslang}
 ```
 
 計測する行列の大きさは`BENCH_SIZES`（既定は`256 512 1024 2048`）で変えられます。各ターゲットは、そのマシンで使えない命令セットやAPIを飛ばすので、どのマシンでも`make bench`が最後まで実行されるはずです。出力の形式は付録B.4にまとめました。

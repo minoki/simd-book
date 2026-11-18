@@ -61,7 +61,7 @@
 - Apple M4 Pro（NEON、SME、Metal、ブラウザのWebGPU）
 - Intel Ice Lake、AMD Zen 4（AVX-512、VNNI、BF16）
 - SpacemiT K3（RISC-V。RVV 1.0を持つ2種類のコアを積み、X100コアはVLEN=256、A100コアはVLEN=1024。行列拡張のSpacemiT IMEは、本書ではA100コアで使う）
-- AMD Radeon（OpenCL、Vulkan、ブラウザのWebGPU）
+- AMD Radeon 780M（Ryzen 9 7940HSの内蔵GPU。WindowsでOpenCL、Vulkan、ブラウザのWebGPU）
 - Intel SDE（AMXなど、手元の実機にないx86の拡張のエミュレーション）
 
 SpacemiT K3は、本書にとって特別に都合の良いマシンです。ベクトル長の違う2種類のコアが1つのチップに載っているので、「同じバイナリが違うベクトル長で動く」というベクトル長非依存（VLA）の主張を、エミュレータではなく実機で、しかも速度まで含めて確かめられます（第4.5節、第6.6節）。
@@ -84,8 +84,8 @@ SpacemiT K3は、本書にとって特別に都合の良いマシンです。ベ
 | x86 ACE | なし（仕様の紹介のみ。実装したハードウェアがない） | なし |
 | RISC-V Vector 1.0 | QEMUで照合（VLEN 4通り）。K3の2種類のコアでも照合 | SpacemiT K3で測定（第6.6節） |
 | SpacemiT IME | 仕様書の疑似コードによる論理の確認と、K3のA100コアでの照合 | K3のA100コアで測定（第7.5節） |
-| GPU（OpenCL） | PoCLで照合。M4 Proでも照合 | M4 Proで測定（第10.4節）。Radeonで要実測 |
-| GPU（Vulkan） | lavapipeで照合。検証レイヤでAPIの使い方も確認 | Radeonで要実測 |
+| GPU（OpenCL） | PoCLで照合。M4 ProとRadeon 780Mでも照合 | M4 Pro（第10.4節）とRadeon 780M（第10.7節）で測定 |
+| GPU（Vulkan） | lavapipeで照合。検証レイヤでAPIの使い方も確認。Radeon 780Mでも照合 | Radeon 780Mで測定（第10.7節） |
 | GPU（WebGPU） | Denoとlavapipeで照合 | M4 ProとRadeonのブラウザで要実測 |
 | GPU（Metal） | `simdgroup_matrix`版の論理をC++の模型で確認。M4 Proで照合 | M4 Proで測定（第10.6節） |
 
