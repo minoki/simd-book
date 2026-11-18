@@ -345,8 +345,13 @@ int main(int argc, char **argv)
         fill_random((size_t)n * n, a, 3);
         fill_random((size_t)n * n, b, 4);
         for (size_t k = 0; k < NKERNELS; k++) {
-            run(&kernels[k], n, n, n, c, a, b, 1);              /* 1 回目は捨てる */
-            double sec = run(&kernels[k], n, n, n, c, a, b, 10);
+            /* 1 回目は捨てる。ただしその時間から繰り返しの回数を決める。
+             * 1 つのコマンドバッファの実行が長すぎると、Windows では GPU が
+             * リセットされる（TDR、既定で 2 秒）ので、1 回の投入を 0.5 秒程度に抑える */
+            double t1 = run(&kernels[k], n, n, n, c, a, b, 1);
+            int reps = t1 > 0.05 ? (int)(0.5 / t1) : 10;
+            if (reps < 1) reps = 1;
+            double sec = run(&kernels[k], n, n, n, c, a, b, reps);
             printf("%u\t%s\t%.1f\n", n, kernels[k].name, gemm_gflops(n, sec));
         }
         free(a); free(b); free(c);
