@@ -86,7 +86,7 @@ SpacemiT K3は、本書にとって特別に都合の良いマシンです。ベ
 | SpacemiT IME | 仕様書の疑似コードによる論理の確認と、K3のA100コアでの照合 | K3のA100コアで測定（第7.5節） |
 | GPU（OpenCL） | PoCLで照合。M4 ProとRadeon 780Mでも照合 | M4 Pro（第10.4節）とRadeon 780M（第10.7節）で測定 |
 | GPU（Vulkan） | lavapipeで照合。検証レイヤでAPIの使い方も確認。Radeon 780Mでも照合 | Radeon 780Mで測定（第10.7節） |
-| GPU（WebGPU） | Denoとlavapipeで照合 | M4 ProとRadeonのブラウザで要実測 |
+| GPU（WebGPU） | Denoとlavapipeで照合。M4 ProのFirefoxとSafariでも照合 | M4 Pro（Firefox、Safari）で測定（第10.5節）。Radeonのブラウザで要実測 |
 | GPU（Metal） | `simdgroup_matrix`版の論理をC++の模型で確認。M4 Proで照合 | M4 Proで測定（第10.6節） |
 
 仮想マシンで測った数値は参考値です。絶対値は1割から2割は揺れますし、マルチスレッドのスケーリングは測定できませんでした（第6.4.5節）。スケーリングは、macOSの上で直接測り直しています。ただ、アキュムレータの本数を変えたときの傾向のように、同じマシンの中で比較する分には十分使えます。

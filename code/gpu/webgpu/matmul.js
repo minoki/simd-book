@@ -6,6 +6,7 @@ export const KERNELS = {
     naive:   { file: "naive.wgsl",   block: 16 },
     tiled:   { file: "tiled.wgsl",   block: 16 },
     regtile: { file: "regtile.wgsl", block: 64 },
+    regtile_unroll: { file: "regtile_unroll.wgsl", block: 64 },   // 10.5 の実験
 };
 
 // ANCHOR: device
@@ -27,8 +28,9 @@ export async function loadShader(name) {
 }
 
 // C = A · B を走らせる。A は l × m、B は m × n（row-major の Float32Array）。
-// reps 回 dispatch し、1 回あたりの秒数と結果を返す
-export async function runMatmul(ctx, code, block, l, m, n, A, B, reps = 1) {
+// reps 回 dispatch し、1 回あたりの秒数と結果を返す。
+// GPU 側の時計が使えず、minSec が正のときは、ホスト側の時計で minSec 秒以上かかるまで投入を繰り返す
+export async function runMatmul(ctx, code, block, l, m, n, A, B, reps = 1, minSec = 0) {
     const { device } = ctx;
     // ANCHOR: buffers
     // 2. バッファを確保してデータを書き込む
@@ -106,9 +108,29 @@ export async function runMatmul(ctx, code, block, l, m, n, A, B, reps = 1) {
         // ホスト側の時計は起動の時間を含むので少し長めに出るが、桁が違うことはない
         if (gpuSec >= 0.5 * sec) sec = gpuSec;
     }
+    // ホスト側の時計で測るときは、全体が十分に長くなるまで投入の回数を倍々に増やす。
+    // macOS の Firefox では、完了の通知がおよそ 100 ms 刻みでしか届かなかった
+    let hostRepeated = false;
+    if (sec !== gpuSec && minSec > 0) {
+        for (let k = 1; ; k *= 2) {
+            const h0 = performance.now();
+            for (let i = 0; i < k; i++) {
+                const enc = device.createCommandEncoder();
+                const p = enc.beginComputePass();
+                p.setPipeline(pipeline);
+                p.setBindGroup(0, bindGroup);
+                for (let r = 0; r < reps; r++) p.dispatchWorkgroups(Math.ceil(n / block), Math.ceil(l / block));
+                p.end();
+                device.queue.submit([enc.finish()]);
+            }
+            await device.queue.onSubmittedWorkDone();
+            const h = (performance.now() - h0) * 1e-3;
+            if (h >= minSec) { sec = h / (k * reps); hostRepeated = true; break; }
+        }
+    }
     for (const buf of [bufA, bufB, bufC, bufDims, readback, queryBuf, queryRead]) buf?.destroy();
     querySet?.destroy();
-    return { C, sec, gpuSec };
+    return { C, sec, gpuSec, hostRepeated };
 }
 
 // ---- 検証と計測（第5.2.1節と同じ方針）----
@@ -169,9 +191,9 @@ export async function benchMain(log, sizes) {
         for (const [name, k] of Object.entries(KERNELS)) {
             const code = await loadShader(k.file);
             await runMatmul(ctx, code, k.block, n, n, n, A, B, 1);          // 1 回目は捨てる
-            const { sec, gpuSec } = await runMatmul(ctx, code, k.block, n, n, n, A, B, 10);
-            if (gpuSec !== null && gpuSec !== sec && !warned) {
-                log(`# warning: timestamp-query (${gpuSec.toPrecision(3)} s) disagrees with host clock (${sec.toPrecision(3)} s); using host clock`);
+            const { sec, gpuSec, hostRepeated } = await runMatmul(ctx, code, k.block, n, n, n, A, B, 10, 1.0);
+            if (gpuSec !== null && hostRepeated && !warned) {
+                log(`# warning: timestamp-query (${gpuSec.toPrecision(3)} s/dispatch) disagrees with host clock; using host clock over >= 1 s`);
                 warned = true;
             }
             log(`${n}\t${name}\t${(2 * n ** 3 / sec * 1e-9).toFixed(1)}`);
