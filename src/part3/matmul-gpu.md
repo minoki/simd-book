@@ -460,7 +460,7 @@ Radeon 780M（Ryzen 9 7940HSの内蔵GPU。RDNA3で、12個のCUを持つ）で�
 
 | | OpenCL | WebGPU | Metal | Vulkan |
 | --- | --- | --- | --- | --- |
-| ホスト側の行数（5つの段階） | 68 | 71 | 44 | 218 |
+| ホスト側の行数（5つの段階） | 68 | 71 | 44 | 219 |
 | ホストの言語 | C | JavaScript | Objective-C | C |
 | シェーダ言語 | OpenCL C | WGSL | MSL（C++） | GLSL、HLSL、Slang |
 | 動く範囲 | 広い（品質にばらつき） | ブラウザとネイティブ | Appleのみ | 広い |
