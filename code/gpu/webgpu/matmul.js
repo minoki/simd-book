@@ -95,16 +95,20 @@ export async function runMatmul(ctx, code, block, l, m, n, A, B, reps = 1) {
     readback.unmap();
     // ANCHOR_END: dispatch
 
-    let sec = hostSec / reps;
+    let sec = hostSec / reps, gpuSec = null;
     if (queryRead) {
         await queryRead.mapAsync(GPUMapMode.READ);
         const ts = new BigUint64Array(queryRead.getMappedRange().slice(0));
         queryRead.unmap();
-        sec = Number(ts[1] - ts[0]) * 1e-9 / reps;      // ナノ秒単位
+        gpuSec = Number(ts[1] - ts[0]) * 1e-9 / reps;   // ナノ秒単位
+        // GPU 側の時刻が当てにならない実装がある（macOS の Firefox では、小さい n で
+        // 開始と終了が同じ値になった）。ホスト側の時計より大幅に短ければ、ホスト側を使う。
+        // ホスト側の時計は起動の時間を含むので少し長めに出るが、桁が違うことはない
+        if (gpuSec >= 0.5 * sec) sec = gpuSec;
     }
     for (const buf of [bufA, bufB, bufC, bufDims, readback, queryBuf, queryRead]) buf?.destroy();
     querySet?.destroy();
-    return { C, sec };
+    return { C, sec, gpuSec };
 }
 
 // ---- 検証と計測（第5.2.1節と同じ方針）----
@@ -142,6 +146,7 @@ const CHECK_SIZES = [[1, 1, 1], [7, 13, 5], [33, 17, 65], [67, 131, 45], [130, 7
 export async function benchMain(log, sizes) {
     const ctx = await createContext();
     log(`# adapter: ${ctx.adapter.info?.description || ctx.adapter.info?.vendor || "?"}`);
+    if (typeof navigator.userAgent === "string") log(`# user agent: ${navigator.userAgent}`);
     log(`# timestamp-query: ${ctx.hasTimestamp}`);
     for (const [name, k] of Object.entries(KERNELS)) {
         const code = await loadShader(k.file);
@@ -158,12 +163,17 @@ export async function benchMain(log, sizes) {
         log(`# check ${name.padEnd(24)} ${ok ? "OK" : "FAIL"}`);
     }
     if (sizes.length) log("n\tkernel\tGFLOP/s");
+    let warned = false;
     for (const n of sizes) {
         const A = fillRandom(n * n, 3), B = fillRandom(n * n, 4);
         for (const [name, k] of Object.entries(KERNELS)) {
             const code = await loadShader(k.file);
             await runMatmul(ctx, code, k.block, n, n, n, A, B, 1);          // 1 回目は捨てる
-            const { sec } = await runMatmul(ctx, code, k.block, n, n, n, A, B, 10);
+            const { sec, gpuSec } = await runMatmul(ctx, code, k.block, n, n, n, A, B, 10);
+            if (gpuSec !== null && gpuSec !== sec && !warned) {
+                log(`# warning: timestamp-query (${gpuSec.toPrecision(3)} s) disagrees with host clock (${sec.toPrecision(3)} s); using host clock`);
+                warned = true;
+            }
             log(`${n}\t${name}\t${(2 * n ** 3 / sec * 1e-9).toFixed(1)}`);
         }
     }
