@@ -14,10 +14,10 @@
 | --- | --- | --- |
 | OpenCL | PoCL（CPUで動くOpenCLの実装）で正当性を確認。M4 Pro（macOS）とRadeon 780M（Windows）でも照合 | M4 ProとRadeon 780Mで測定 |
 | WebGPU | Deno（`deno run --unstable-webgpu`）とlavapipeで正当性を確認。M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）でも照合 | M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）で測定 |
-| Metal | `simdgroup_matrix`版の論理をC++の模型で確認。M4 Pro（macOS）で実行して照合 | M4 Proで測定 |
+| Metal | `simdgroup_matrix`版のロジックをC++のモックで確認。M4 Pro（macOS）で実行して照合 | M4 Proで測定 |
 | Vulkan | lavapipe（MesaのソフトウェアによるVulkanの実装）で正当性を確認。APIの使い方は検証レイヤで確認。Radeon 780M（Windows）でも照合 | Radeon 780Mで測定 |
 
-検証に使った仮想マシンにはGPUがありません。しかし、CPUで動くソフトウェア実装を使えば、GPU向けのコードを実際に実行して、結果が正しいかどうかを確かめられます。OpenCLにはPoCL、Vulkanにはlavapipeがあります。WebGPUは、Denoの実装（内部はwgpu）がlavapipeの上で動きました。すべてのカーネルが、第5.2.1節と同じ検証（端数の出る大きさを含む小さい整数の入力で、ビット単位の一致を確認する）を通っています（Vulkanのcooperative matrix版だけは例外で、10.7節で述べます）。ただし、ソフトウェア実装での性能には意味がないので、数値は載せません。
+検証に使った仮想マシンにはGPUがありません。しかし、CPUで動くソフトウェア実装を使えば、GPU向けのコードを実際に実行して、結果が正しいかどうかを確かめられます。OpenCLにはPoCL、Vulkanにはlavapipeがあります。WebGPUは、Denoの実装（内部はwgpu）がlavapipeの上で動きました。ほぼすべてのカーネルが、第5.2.1節と同じ検証（端数の出る大きさを含む小さい整数の入力で、ビット単位の一致を確認する）を通っています（Vulkanのcooperative matrix版だけは例外で、10.7節で述べます）。ただし、ソフトウェア実装での性能には意味がないので、数値は載せません。
 
 性能は実機で測ります。測定に使うマシンがAPIによって違うので、**API同士でGFLOP/sを直接比べることはできません**。比べられるのは、同じマシンで、素朴な版、タイリング、レジスタタイリングと進めたときにどれだけ改善するかです。10.8節の比較表にも、性能の数値は載せません。
 
