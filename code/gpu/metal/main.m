@@ -3,8 +3,7 @@
  *   clang -std=c17 -O2 -fobjc-arc main.m ../../common/matmul_ref.c \
  *         -framework Metal -framework Foundation -o matmul_metal
  *   ./matmul_metal [n ...]       カーネルは実行時に matmul.metal を読んでコンパイルする
- *
- * 執筆環境（Linux）ではビルドも実行もできていない。macOS で要確認 */
+ */
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #include <stdio.h>
