@@ -1,4 +1,4 @@
-# 付録B: ベンチマークの取り方
+# 付録B：ベンチマークの取り方
 
 本文の測定値をどのように測ったかをまとめます。計測のコードは`code/common/bench.h`と`bench.c`、行列乗算のドライバ`code/matmul/bench_matmul.c`、第7章のドライバ`code/lowprec/bench_lowprec.c`にあります。
 

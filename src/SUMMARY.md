@@ -26,9 +26,12 @@
 - [プログラミング言語から見たSIMD](./part4/language-design.md)
 - [アクセラレータの時代のSIMD](./part4/role-of-simd.md)
 
-# 付録
+---
 
-- [ビルドと実行環境](./appendix/build.md)
-- [ベンチマークの取り方](./appendix/benchmark.md)
-- [用語対応表](./appendix/glossary.md)
-- [参考文献](./appendix/references.md)
+[ビルドと実行環境](./appendix/build.md)
+
+[ベンチマークの取り方](./appendix/benchmark.md)
+
+[用語対応表](./appendix/glossary.md)
+
+[参考文献](./appendix/references.md)

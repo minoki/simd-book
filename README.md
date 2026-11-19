@@ -63,8 +63,6 @@ make check-gpu      # Vulkan（lavapipe）、OpenCL（PoCL）、WebGPU（Deno）
 
 執筆時の検証環境はApple Silicon Mac上の仮想マシン（Ubuntu 24.04、aarch64）で、gcc 13.3、clang 21、各種クロスコンパイラ、QEMU 8.2.2を使いました。必要なパッケージは付録A（`src/appendix/build.md`）にまとめてあります。SMEのコードと、Armの低精度のカーネルにはclangが必要です。
 
-QEMUで実行できないAVX-512以降の命令、SpacemiT IME、MetalのMSLについては、命令の意味をCやC++で書いた代用品を使って、カーネルの論理だけを確かめています。命令そのものは実機かIntel SDEで確かめる必要があります。
-
 ## 性能の測定
 
 性能は実機で測ります。エミュレータの上では測りません。
