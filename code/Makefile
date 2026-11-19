@@ -1,12 +1,12 @@
 # 本書のコード例のビルドと検証。
 # コマンドの根拠は付録 A（すべて実測で確認したもの）。
 
-# MSYS2 の CLANG64 環境（Windows）には gcc がないので clang を使う
-ifneq ($(filter CLANG%,$(MSYSTEM)),)
-CC_NATIVE   ?= clang
-CXX_NATIVE  ?= clang++
+# ネイティブのコンパイラは CC と CXX。CC は make の組み込みの既定値 cc のままでよいが、
+# CXX の既定値 g++ は MSYS2 の CLANG64 環境（Windows）にないので、cc に揃えて c++ にする。
+# 組み込みの既定値は ?= では置き換わらないので、origin で調べる
+ifeq ($(origin CXX),default)
+CXX := c++
 endif
-CC_NATIVE   ?= gcc
 CLANG       ?= clang
 CC_X86      ?= x86_64-linux-gnu-gcc
 CC_RISCV    ?= riscv64-linux-gnu-gcc
@@ -110,17 +110,17 @@ $(BIN):
 # --- ネイティブ実行して性能も測る（本書で数値を載せるのはここだけ） ---
 check-native: $(BIN)
 	@echo "== native (plain C / NEON) =="
-	$(CC_NATIVE) $(OPT) vecadd/plain.c -o $(BIN)/vecadd_plain && $(BIN)/vecadd_plain
-	$(CC_NATIVE) $(OPT) vecadd/gnuvec.c -o $(BIN)/vecadd_gnuvec && $(BIN)/vecadd_gnuvec
+	$(CC) $(OPT) vecadd/plain.c -o $(BIN)/vecadd_plain && $(BIN)/vecadd_plain
+	$(CC) $(OPT) vecadd/gnuvec.c -o $(BIN)/vecadd_gnuvec && $(BIN)/vecadd_gnuvec
 ifeq ($(shell uname -m),aarch64)
-	$(CC_NATIVE) $(OPT) vecadd/neon.c -o $(BIN)/vecadd_neon && $(BIN)/vecadd_neon
-	$(CC_NATIVE) $(OPT) vecadd/hsum.c -o $(BIN)/hsum_neon && $(BIN)/hsum_neon
-	$(CC_NATIVE) $(OPT) -fopenmp-simd vecadd/sum.c common/bench.c -lm -o $(BIN)/sum_neon && $(BIN)/sum_neon
+	$(CC) $(OPT) vecadd/neon.c -o $(BIN)/vecadd_neon && $(BIN)/vecadd_neon
+	$(CC) $(OPT) vecadd/hsum.c -o $(BIN)/hsum_neon && $(BIN)/hsum_neon
+	$(CC) $(OPT) -fopenmp-simd vecadd/sum.c common/bench.c -lm -o $(BIN)/sum_neon && $(BIN)/sum_neon
 endif
-	$(CC_NATIVE) $(OPT) matmul/layout_demo.c -o $(BIN)/layout_demo && $(BIN)/layout_demo
-	$(CC_NATIVE) $(OPT) matmul/check_demo.c common/matmul_ref.c -lm -o $(BIN)/check_demo && $(BIN)/check_demo
-	$(CC_NATIVE) $(MATMUL_OPT) $(NOVEC_GCC) matmul/scalar.c $(MATMUL_COMMON) -o $(BIN)/matmul_scalar && $(BIN)/matmul_scalar
-	$(CC_NATIVE) $(MATMUL_OPT) matmul/autovec.c $(MATMUL_COMMON) -o $(BIN)/matmul_autovec && $(BIN)/matmul_autovec
+	$(CC) $(OPT) matmul/layout_demo.c -o $(BIN)/layout_demo && $(BIN)/layout_demo
+	$(CC) $(OPT) matmul/check_demo.c common/matmul_ref.c -lm -o $(BIN)/check_demo && $(BIN)/check_demo
+	$(CC) $(MATMUL_OPT) $(NOVEC_GCC) matmul/scalar.c $(MATMUL_COMMON) -o $(BIN)/matmul_scalar && $(BIN)/matmul_scalar
+	$(CC) $(MATMUL_OPT) matmul/autovec.c $(MATMUL_COMMON) -o $(BIN)/matmul_autovec && $(BIN)/matmul_autovec
 ifeq ($(shell uname -m),aarch64)
 	$(CLANG) $(MATMUL_OPT) matmul/neon.c $(MATMUL_COMMON) -o $(BIN)/matmul_neon && $(BIN)/matmul_neon
 endif
@@ -130,10 +130,10 @@ ifeq ($(shell uname -m),aarch64)
 endif
 	# 第7.2・7.3節の x86 カーネルと第7.5節の IME カーネルの論理を、命令の意味を C で書いたもので確かめる。
 	# 命令そのものの検証ではない（x86 は SDE か実機、IME は K3 の実機で）
-	$(CC_NATIVE) $(MATMUL_OPT) -I lowprec/emul $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86_emul && $(BIN)/lowprec_x86_emul
-	$(CC_NATIVE) $(MATMUL_OPT) -DIME_SIMULATE lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime_sim && $(BIN)/lowprec_ime_sim
+	$(CC) $(MATMUL_OPT) -I lowprec/emul $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86_emul && $(BIN)/lowprec_x86_emul
+	$(CC) $(MATMUL_OPT) -DIME_SIMULATE lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime_sim && $(BIN)/lowprec_ime_sim
 	# 第8.3節の AMX カーネルも同じ方法で
-	$(CC_NATIVE) $(MATMUL_OPT) -I lowprec/emul accel/amx/matmul_bf16.c $(LOWPREC_COMMON) -o $(BIN)/amx_emul && $(BIN)/amx_emul
+	$(CC) $(MATMUL_OPT) -I lowprec/emul accel/amx/matmul_bf16.c $(LOWPREC_COMMON) -o $(BIN)/amx_emul && $(BIN)/amx_emul
 
 # --- x86: AVX2 / AVX-512 は QEMU で照合。VNNI/BF16/AMX はビルドのみ ---
 check-x86: $(BIN)
@@ -189,14 +189,13 @@ check-riscv: $(BIN)
 NAGA     ?= naga
 GLSLANG  ?= glslangValidator
 DENO     ?= deno
-CXX_NATIVE ?= g++
 VK_SHADERS := naive tiled regtile
 # 表10-4 のための、TM × TN を変えたレジスタタイリング版（4 × 4 は regtile そのもの）
 VK_REGTILE_TM := 1 2 8
 GPU_COMMON := common/matmul_ref.c common/bench.c -lm
 
 # ヘッダの有無はコンパイラに聞く（/usr/include、/opt/homebrew/include、MSYS2 の /clang64/include など）
-has_header = $(shell printf '\043include <$(1)>\n' | $(CC_NATIVE) -E -x c - >/dev/null 2>&1 && echo yes)
+has_header = $(shell printf '\043include <$(1)>\n' | $(CC) -E -x c - >/dev/null 2>&1 && echo yes)
 HAVE_CL_H     := $(call has_header,CL/cl.h)
 HAVE_VULKAN_H := $(call has_header,vulkan/vulkan.h)
 # リンクするライブラリは pkg-config に聞き、なければ既定の名前で。
@@ -219,20 +218,20 @@ check-gpu: $(BIN)
 	    for t in $(VK_REGTILE_TM); do $(GLSLANG) -V --target-env vulkan1.1 -DTM=$$t -o $(BIN)/regtile_$${t}x$$t.spv gpu/vulkan/regtile.comp >/dev/null || exit 1; done; \
 	    $(GLSLANG) -V --target-env vulkan1.3 -o $(BIN)/coopmat.spv gpu/vulkan/coopmat.comp >/dev/null || exit 1; \
 	    if [ -n '$(HAVE_VULKAN_H)' ]; then \
-	        $(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk && \
+	        $(CC) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk && \
 	        MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk && \
-	        $(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk_coopmat.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk_coopmat; \
+	        $(CC) $(OPT) gpu/vulkan/matmul_vk_coopmat.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk_coopmat; \
 	    fi; \
 	else echo "glslangValidator が見つからないので Vulkan は飛ばす"; fi
 	@if [ -n '$(HAVE_CL_H)' ]; then \
-	    $(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) $(OPENCL_LIBS) -o $(BIN)/matmul_cl && \
+	    $(CC) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) $(OPENCL_LIBS) -o $(BIN)/matmul_cl && \
 	    MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl; \
 	else echo "OpenCL のヘッダが見つからないので飛ばす"; fi
 	@if command -v $(DENO) >/dev/null 2>&1; then \
 	    $(DENO) run --unstable-webgpu --allow-read gpu/webgpu/deno_main.js; \
 	else echo "deno が見つからないので WebGPU は飛ばす"; fi
 	# Metal の simd カーネルの論理を、simdgroup_matrix の代用品の上で確かめる
-	$(CXX_NATIVE) -std=c++17 -w -I gpu/metal/emul gpu/metal/emul/simd_check.cpp \
+	$(CXX) -std=c++17 -w -I gpu/metal/emul gpu/metal/emul/simd_check.cpp \
 	    -o $(BIN)/metal_simd_check && $(BIN)/metal_simd_check
 
 check: check-native check-x86 check-arm check-riscv check-gpu
@@ -241,17 +240,17 @@ check: check-native check-x86 check-arm check-riscv check-gpu
 # エミュレータでは絶対に測らない。使えない命令セットは黙って飛ばす。
 # 出力は TSV: 測定環境のヘッダ + (n, 実装名, GFLOP/s, 相対誤差)
 
-# 第6.1〜6.4節。aarch64 の実機で走らせる（macOS なら CC_NATIVE=clang、CLANG=clang で）
+# 第6.1〜6.4節。aarch64 の実機で走らせる（macOS なら CC=clang、CLANG=clang で）
 bench-neon: $(BIN)
 ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
 	# 6.1 スカラー基準
-	$(CC_NATIVE) $(MATMUL_OPT) $(NOVEC_GCC) $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) $(NOVEC_GCC)) \
+	$(CC) $(MATMUL_OPT) $(NOVEC_GCC) $(call buildflags,$(CC) $(MATMUL_OPT) $(NOVEC_GCC)) \
 	    matmul/scalar.c $(MATMUL_COMMON) -o $(BIN)/matmul_scalar
 	$(BIN)/matmul_scalar $(BENCH_SIZES)
 	# 6.2 plain C。ベクトル化あり／なしを並べる
-	$(CC_NATIVE) $(MATMUL_OPT) $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT)) \
+	$(CC) $(MATMUL_OPT) $(call buildflags,$(CC) $(MATMUL_OPT)) \
 	    matmul/autovec.c $(MATMUL_COMMON) -o $(BIN)/matmul_autovec_vec
-	$(CC_NATIVE) $(MATMUL_OPT) $(NOVEC_GCC) $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) $(NOVEC_GCC)) \
+	$(CC) $(MATMUL_OPT) $(NOVEC_GCC) $(call buildflags,$(CC) $(MATMUL_OPT) $(NOVEC_GCC)) \
 	    matmul/autovec.c $(MATMUL_COMMON) -o $(BIN)/matmul_autovec_novec
 	$(BIN)/matmul_autovec_vec $(BENCH_SIZES)
 	$(BIN)/matmul_autovec_novec $(BENCH_SIZES)
@@ -263,11 +262,11 @@ ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
 	    matmul/neon.c $(MATMUL_COMMON) -o $(BIN)/matmul_neon
 	$(BIN)/matmul_neon 16 32 64 96 128 192 $(BENCH_SIZES)
 	# 6.4 実験 4：OpenMP（gcc の libgomp を使う）
-	$(CC_NATIVE) $(MATMUL_OPT) -fopenmp $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) -fopenmp) \
+	$(CC) $(MATMUL_OPT) -fopenmp $(call buildflags,$(CC) $(MATMUL_OPT) -fopenmp) \
 	    matmul/neon.c $(MATMUL_COMMON) -o $(BIN)/matmul_neon_omp
 	for t in 1 2 4 6 8 10 12 14; do OMP_NUM_THREADS=$$t MATMUL_MC=64 $(BIN)/matmul_neon_omp -f neon_8x8 2048; done
 	# 比較対象の OpenBLAS（入っていれば）
-	-pkg-config --exists openblas && $(CC_NATIVE) $(MATMUL_OPT) `pkg-config --cflags openblas` \
+	-pkg-config --exists openblas && $(CC) $(MATMUL_OPT) `pkg-config --cflags openblas` \
 	    matmul/openblas.c $(MATMUL_COMMON) `pkg-config --libs openblas` -o $(BIN)/matmul_openblas && \
 	    OPENBLAS_NUM_THREADS=1 $(BIN)/matmul_openblas $(BENCH_SIZES)
 endif
@@ -310,17 +309,17 @@ endif
 # 第6.3節。x86-64 の実機（Ice Lake / Zen 4）で走らせる
 bench-x86: $(BIN)
 ifeq ($(shell uname -m),x86_64)
-	$(CC_NATIVE) $(MATMUL_OPT) $(AVX2_FLAGS) $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) $(AVX2_FLAGS)) \
+	$(CC) $(MATMUL_OPT) $(AVX2_FLAGS) $(call buildflags,$(CC) $(MATMUL_OPT) $(AVX2_FLAGS)) \
 	    matmul/x86_avx2.c $(MATMUL_COMMON) -o $(BIN)/matmul_avx2 && $(BIN)/matmul_avx2 $(BENCH_SIZES)
 	if [ -n '$(call x86_has,avx512f)' ]; then \
-	    $(CC_NATIVE) $(MATMUL_OPT) -mavx512f $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) -mavx512f) \
+	    $(CC) $(MATMUL_OPT) -mavx512f $(call buildflags,$(CC) $(MATMUL_OPT) -mavx512f) \
 	        matmul/x86_avx512.c $(MATMUL_COMMON) -o $(BIN)/matmul_avx512 && $(BIN)/matmul_avx512 $(BENCH_SIZES); \
 	fi
 endif
 ifeq ($(shell uname -m),x86_64)
 	# 第7.2・7.3節。CPU が持っている拡張の実装だけを測る
 	if [ -n '$(call x86_has,avx512f)' ]; then \
-	    $(CC_NATIVE) $(MATMUL_OPT) $(X86_LP_FLAGS) $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86 && \
+	    $(CC) $(MATMUL_OPT) $(X86_LP_FLAGS) $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86 && \
 	    $(BIN)/lowprec_x86 -f f32 $(BENCH_SIZES); \
 	    if [ -n '$(call x86_has,avx512vnni)' ]; then $(BIN)/lowprec_x86 -f vnni $(BENCH_SIZES); fi; \
 	    if [ -n '$(call x86_has,avx512bf16)' ]; then $(BIN)/lowprec_x86 -f bf16 $(BENCH_SIZES); fi; \
@@ -336,7 +335,7 @@ K3_RUN = sh -c 'if [ "$$1" -ge 8 ]; then echo $$$$ > /proc/set_ai_thread; fi; c=
 RVV_CORES ?= 1 9
 bench-rvv: $(BIN)
 ifeq ($(shell uname -m),riscv64)
-	$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv) \
+	$(CC) $(MATMUL_OPT) -march=rv64gcv $(call buildflags,$(CC) $(MATMUL_OPT) -march=rv64gcv) \
 	    matmul/rvv.c $(MATMUL_COMMON) -o $(BIN)/matmul_rvv
 	for c in $(RVV_CORES); do $(K3_RUN) $$c $(BIN)/matmul_rvv $(BENCH_SIZES); done
 endif
@@ -345,7 +344,7 @@ endif
 IME_CORE ?= 9
 bench-ime: $(BIN)
 ifeq ($(shell uname -m),riscv64)
-	$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv $(call buildflags,$(CC_NATIVE) $(MATMUL_OPT) -march=rv64gcv) \
+	$(CC) $(MATMUL_OPT) -march=rv64gcv $(call buildflags,$(CC) $(MATMUL_OPT) -march=rv64gcv) \
 	    lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime
 	$(K3_RUN) $(IME_CORE) $(BIN)/lowprec_ime $(BENCH_SIZES)
 endif
@@ -365,10 +364,10 @@ endif
 # Windows では MSYS2 の CLANG64 環境で、opencl-icd と opencl-headers を入れて走らせる
 bench-opencl: $(BIN)
 ifeq ($(shell uname -s),Darwin)
-	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -framework OpenCL -o $(BIN)/matmul_cl
+	$(CC) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) -framework OpenCL -o $(BIN)/matmul_cl
 	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
 else ifneq ($(HAVE_CL_H),)
-	$(CC_NATIVE) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) $(OPENCL_LIBS) -o $(BIN)/matmul_cl
+	$(CC) $(OPT) gpu/opencl/matmul_cl.c $(GPU_COMMON) $(OPENCL_LIBS) -o $(BIN)/matmul_cl
 	MATMUL_CL_DIR=gpu/opencl $(BIN)/matmul_cl $(BENCH_SIZES) 4096
 else
 	@echo "bench-opencl: OpenCL のヘッダが見つからないので飛ばす"
@@ -384,10 +383,10 @@ else ifeq ($(HAVE_VULKAN_H),)
 else
 	for f in $(VK_SHADERS); do $(GLSLANG) -V --target-env vulkan1.1 -o $(BIN)/$$f.spv gpu/vulkan/$$f.comp; done
 	for t in $(VK_REGTILE_TM); do $(GLSLANG) -V --target-env vulkan1.1 -DTM=$$t -o $(BIN)/regtile_$${t}x$$t.spv gpu/vulkan/regtile.comp; done
-	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk
+	$(CC) $(OPT) gpu/vulkan/matmul_vk.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk
 	MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk $(BENCH_SIZES) 4096
 	$(GLSLANG) -V --target-env vulkan1.3 -o $(BIN)/coopmat.spv gpu/vulkan/coopmat.comp
-	$(CC_NATIVE) $(OPT) gpu/vulkan/matmul_vk_coopmat.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk_coopmat
+	$(CC) $(OPT) gpu/vulkan/matmul_vk_coopmat.c $(GPU_COMMON) $(VULKAN_LIBS) -o $(BIN)/matmul_vk_coopmat
 	# 拡張がなければ終了コード 2 で終わるので、失敗しても先へ進む
 	-MATMUL_VK_DIR=$(BIN) $(BIN)/matmul_vk_coopmat $(BENCH_SIZES) 4096
 endif

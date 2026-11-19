@@ -135,7 +135,7 @@ sysctl machdep.cpu.leaf7_features          # CPUID leaf 7 のビットを名前�
 
 ### Apple M4 Pro（macOS）
 
-SME、Metal、マルチスレッドのスケーリングは、仮想マシンではなくmacOS 26の上で直接測りました。仮想マシンのホストと同じマシンです。OpenMPを使うためにMacPortsのclang 22を入れ、`make bench CC_NATIVE=clang-mp-22`で走らせています。`CC_NATIVE`を使わないターゲット（SMEのカーネルや低精度のカーネルなど）は、Xcodeのclang（Apple LLVM 21）でビルドされます。
+SME、Metal、マルチスレッドのスケーリングは、仮想マシンではなくmacOS 26の上で直接測りました。仮想マシンのホストと同じマシンです。OpenMPを使うためにMacPortsのclang 22を入れ、`make bench CC=clang-mp-22`で走らせています。`CC`を使わないターゲット（SMEのカーネルや低精度のカーネルなど）は、Xcodeのclang（Apple LLVM 21）でビルドされます。
 
 macOSでは、スレッドを特定のコアに固定する方法がありません。高性能コアと高効率コアのどちらに置くかはOSが決めるので、スレッド数が10（高性能コアの数）を超える結果は、その点を割り引いて見てください（第6.4.5節、第8.5節）。
 

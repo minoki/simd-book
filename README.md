@@ -70,7 +70,7 @@ QEMUで実行できないAVX-512以降の命令、SpacemiT IME、MetalのMSLに�
 性能は実機で測ります。エミュレータの上では測りません。
 
 ```sh
-make bench-neon     # aarch64の実機（macOSでは CC_NATIVE=clang を付ける）
+make bench-neon     # aarch64の実機（macOSでは CC=clang を付ける）
 make bench-sme      # SMEを持つ実機（Apple M4のmacOSなど）
 make bench-x86      # x86-64の実機
 make bench-rvv      # SpacemiT K3。RVV_CORES でX100とA100のコアを指定
