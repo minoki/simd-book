@@ -3,6 +3,7 @@
  * ここでは行列全体を一度にパッキングし、k 方向も分割しない（kc = m）。 */
 #include "lowprec.h"
 #include <stdlib.h>
+#include "../common/aligned.h"
 
 static size_t round_up(size_t x, size_t r) { return (x + r - 1) / r * r; }
 
@@ -33,7 +34,7 @@ static void *pack(enum lp_type t, const void *src, size_t rows, size_t kk, size_
                   size_t r, size_t g, size_t kp)
 {
     size_t npanel = (rows + r - 1) / r;
-    void *dst = aligned_alloc(64, round_up(npanel * r * kp * esize(t) + 64, 64));
+    void *dst = alloc_aligned(64, round_up(npanel * r * kp * esize(t) + 64, 64));
     size_t idx = 0;
     for (size_t p = 0; p < npanel; p++)
         for (size_t k0 = 0; k0 < kp; k0 += g)          /* k の g 個組ごとに */
@@ -70,8 +71,8 @@ static void run(const struct lp_kernel *kn, size_t l, size_t m, size_t n,
             }
         }
     }
-    free(ap);
-    free(bp);
+    free_aligned(ap);
+    free_aligned(bp);
     free(tmp);
 }
 

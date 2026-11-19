@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../common/aligned.h"
 #include "../common/matmul_ref.h"
 #include "bench_lowprec.h"
 
@@ -21,9 +22,9 @@
 
 static void *xmalloc(size_t bytes)
 {
-    void *p = aligned_alloc(64, (bytes + 63) / 64 * 64);
+    void *p = alloc_aligned(64, (bytes + 63) / 64 * 64);
     if (!p) {
-        perror("aligned_alloc");
+        perror("alloc_aligned");
         exit(1);
     }
     return p;
@@ -90,7 +91,7 @@ static int check(const struct lp_impl *im)
             printf("# FAIL %s: l=%zu m=%zu n=%zu\n", im->name, l, m, n);
             ok = 0;
         }
-        free(a); free(b); free(c); free(r);
+        free_aligned(a); free_aligned(b); free_aligned(c); free_aligned(r);
     }
     return ok;
 }
@@ -151,7 +152,8 @@ static void measure(const struct lp_impl *im, size_t n)
     printf("%zu\t%s\t%.1f\t%s\t%.2e\n", n, im->name, gemm_gflops(n, sec),
            is_i8 ? "GOPS" : "GFLOP/s", err);
     fflush(stdout);
-    free(af); free(bf); free(ref); free(got); free(aq); free(bq); free(c);
+    free_aligned(af); free_aligned(bf); free_aligned(ref); free_aligned(got);
+    free_aligned(aq); free_aligned(bq); free_aligned(c);
 }
 
 int main(int argc, char **argv)

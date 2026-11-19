@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../common/aligned.h"
 #include "../common/matmul_ref.h"
 #include "neon_kernels.h"
 
@@ -44,8 +45,8 @@ static int check(const struct neon_ukernel *uk, const float *ap, const float *bp
 
 int main(void)
 {
-    float *ap = aligned_alloc(64, (8 * KC + 16) * sizeof(float));
-    float *bp = aligned_alloc(64, (16 * KC + 16) * sizeof(float));
+    float *ap = alloc_aligned(64, (8 * KC + 16) * sizeof(float));
+    float *bp = alloc_aligned(64, (16 * KC + 16) * sizeof(float));
     float c[8 * 16];
     fill_small_int(8 * KC + 16, ap, 1);
     fill_small_int(16 * KC + 16, bp, 2);

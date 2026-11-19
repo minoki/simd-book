@@ -10,7 +10,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../common/aligned.h"
+#if !defined(_WIN32)
 #include <sys/utsname.h>
+#endif
 #include "../common/matmul_ref.h"
 #include "bench_matmul.h"
 #include "framework.h"
@@ -21,9 +24,9 @@
 
 static void *xmalloc(size_t bytes)
 {
-    void *p = aligned_alloc(64, (bytes + 63) / 64 * 64);
+    void *p = alloc_aligned(64, (bytes + 63) / 64 * 64);
     if (!p) {
-        perror("aligned_alloc");
+        perror("alloc_aligned");
         exit(1);
     }
     return p;
@@ -48,7 +51,7 @@ static int check_exact(const struct matmul_impl *im, size_t l, size_t m, size_t 
     matmul_ref(l, m, n, (float (*)[n])r, (const float (*)[m])a, (const float (*)[n])b);
     im->fn(l, m, n, (float (*)[n])c, (const float (*)[m])a, (const float (*)[n])b);
     int ok = exactly_equal(l * n, c, r);
-    free(a); free(b); free(c); free(r);
+    free_aligned(a); free_aligned(b); free_aligned(c); free_aligned(r);
     return ok;
 }
 
@@ -121,7 +124,7 @@ static void measure(const struct matmul_impl *im, size_t n)
     }
     printf("%zu\t%s\t%.2f\t%.2e\n", n, im->name, gemm_gflops(n, sec), err);
     fflush(stdout);
-    free(a); free(b); free(c); free(r);
+    free_aligned(a); free_aligned(b); free_aligned(c); free_aligned(r);
 }
 
 int main(int argc, char **argv)
@@ -139,9 +142,20 @@ int main(int argc, char **argv)
     if ((e = getenv("MATMUL_KC"))) matmul_blocking.kc = strtoul(e, NULL, 10);
     if ((e = getenv("MATMUL_NC"))) matmul_blocking.nc = strtoul(e, NULL, 10);
 
+#if defined(_WIN32)
+    /* Windows には uname がないので、OS 名とビルド時のアーキテクチャだけを書く */
+#if defined(__x86_64__) || defined(_M_X64)
+    printf("# Windows x86_64\n");
+#elif defined(__aarch64__) || defined(_M_ARM64)
+    printf("# Windows aarch64\n");
+#else
+    printf("# Windows\n");
+#endif
+#else
     struct utsname u;
     uname(&u);
     printf("# %s %s %s\n", u.sysname, u.release, u.machine);
+#endif
     printf("# compiler: %s\n", __VERSION__);
     printf("# flags: %s\n", BUILD_FLAGS);
     printf("# blocking: mc=%zu kc=%zu nc=%zu\n",

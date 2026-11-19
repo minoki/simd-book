@@ -3,6 +3,7 @@
 #include "framework.h"
 #include <stdlib.h>
 #include <string.h>
+#include "../common/aligned.h"
 
 struct blocking matmul_blocking = { .mc = 128, .kc = 256, .nc = 2048 };
 
@@ -14,7 +15,7 @@ static float *alloc_panel(size_t count)
     /* 64 バイト（キャッシュライン）に揃える。カーネルが末尾を少し読み過ぎても
      * よいように 16 要素の余白を付ける */
     size_t bytes = round_up((count + 16) * sizeof(float), 64);
-    return aligned_alloc(64, bytes);
+    return alloc_aligned(64, bytes);
 }
 
 // ANCHOR: pack
@@ -112,11 +113,11 @@ void matmul_blis(const struct ukernel *uk,
                         }
                     }
                 }
-                free(ap);
-                free(tmp);
+                free_aligned(ap);
+                free_aligned(tmp);
             }
         }
     }
-    free(bp);
+    free_aligned(bp);
 }
 // ANCHOR_END: loops
