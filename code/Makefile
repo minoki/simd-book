@@ -29,6 +29,9 @@ OPT       := -std=c17 -O3 -Wall -Wextra
 # 自動ベクトル化を無効にしたビルドも並べて測る (第6.2節)
 NOVEC_GCC   := -fno-tree-vectorize
 NOVEC_CLANG := -fno-vectorize -fno-slp-vectorize
+# CC が clang なら clang の書き方で（clang の -fno-tree-vectorize は SLP ベクトル化を止めない）
+CC_IS_CLANG := $(findstring clang,$(shell $(CC) --version 2>/dev/null))
+NOVEC_CC    := $(if $(CC_IS_CLANG),$(NOVEC_CLANG),$(NOVEC_GCC))
 SDE       ?= sde64 -spr
 NEON_ARCH := -march=armv8.2-a+dotprod+bf16
 I8MM_ARCH := -march=armv8.6-a+i8mm
@@ -244,27 +247,44 @@ check: check-native check-x86 check-arm check-riscv check-gpu
 # エミュレータでは絶対に測らない。使えない命令セットは黙って飛ばす。
 # 出力は TSV: 測定環境のヘッダ + (n, 実装名, GFLOP/s, 相対誤差)
 
-# 第6.1〜6.4節。aarch64 の実機で走らせる（macOS なら CC=clang、CLANG=clang で）
+# 第4.7.4節、第6.1〜6.4節、第7.4節。aarch64 の実機で走らせる。
+# コンパイラを比べている箇所があるので、CC=clang と CC=gcc（macOS なら MacPorts の gcc-mp-15 など）の
+# 2 回走らせる。NEON のカーネルは CC によらず CLANG でもビルドする（第6.4節）
 bench-neon: $(BIN)
 ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
+	# 表6-1・表7-5：クロックと命令のレイテンシ・スループット
+	$(CC) -O2 -march=armv8.6-a+dotprod+i8mm+bf16 matmul/neon_peak.c -o $(BIN)/neon_peak$(EXE) && $(BIN)/neon_peak$(EXE)
+	# 4.7.4 総和：L1 に収まる大きさと収まらない大きさ
+	$(CC) $(OPT) -fopenmp-simd vecadd/sum.c common/bench.c -lm -o $(BIN)/sum_neon$(EXE)
+	$(BIN)/sum_neon$(EXE) 4096
+	$(BIN)/sum_neon$(EXE) 1048576
 	# 6.1 スカラー基準
-	$(CC) $(MATMUL_OPT) $(NOVEC_GCC) $(call buildflags,$(CC) $(MATMUL_OPT) $(NOVEC_GCC)) \
+	$(CC) $(MATMUL_OPT) $(NOVEC_CC) $(call buildflags,$(CC) $(MATMUL_OPT) $(NOVEC_CC)) \
 	    matmul/scalar.c $(MATMUL_COMMON) -o $(BIN)/matmul_scalar$(EXE)
 	$(BIN)/matmul_scalar$(EXE) $(BENCH_SIZES)
 	# 6.2 plain C。ベクトル化あり／なしを並べる
 	$(CC) $(MATMUL_OPT) $(call buildflags,$(CC) $(MATMUL_OPT)) \
 	    matmul/autovec.c $(MATMUL_COMMON) -o $(BIN)/matmul_autovec_vec$(EXE)
-	$(CC) $(MATMUL_OPT) $(NOVEC_GCC) $(call buildflags,$(CC) $(MATMUL_OPT) $(NOVEC_GCC)) \
+	$(CC) $(MATMUL_OPT) $(NOVEC_CC) $(call buildflags,$(CC) $(MATMUL_OPT) $(NOVEC_CC)) \
 	    matmul/autovec.c $(MATMUL_COMMON) -o $(BIN)/matmul_autovec_novec$(EXE)
 	$(BIN)/matmul_autovec_vec$(EXE) $(BENCH_SIZES)
 	$(BIN)/matmul_autovec_novec$(EXE) $(BENCH_SIZES)
 	# 6.4 実験 1：カーネル単体、アキュムレータの本数
 	$(CLANG) $(MATMUL_OPT) matmul/neon_ukbench.c matmul/neon.c matmul/framework.c \
 	    common/matmul_ref.c common/bench.c -lm -o $(BIN)/neon_ukbench$(EXE) && $(BIN)/neon_ukbench$(EXE)
+ifneq ($(CC_IS_CLANG),clang)
+	# 6.4 実験 1 を CC（gcc）でも
+	$(CC) $(MATMUL_OPT) matmul/neon_ukbench.c matmul/neon.c matmul/framework.c \
+	    common/matmul_ref.c common/bench.c -lm -o $(BIN)/neon_ukbench_cc$(EXE) && $(BIN)/neon_ukbench_cc$(EXE)
+endif
 	# 6.4 実験 2・3：パッキングとプリフェッチ
 	$(CLANG) $(MATMUL_OPT) $(call buildflags,$(CLANG) $(MATMUL_OPT)) \
 	    matmul/neon.c $(MATMUL_COMMON) -o $(BIN)/matmul_neon$(EXE)
 	$(BIN)/matmul_neon$(EXE) 16 32 64 96 128 192 $(BENCH_SIZES)
+	# 6.4.2 ブロックサイズの影響（n = 2048、8 × 8）と、キャッシュブロッキングなし
+	for kc in 64 128 256 512 1024; do for mc in 32 64 128 256 512; do \
+	    echo "# mc=$$mc kc=$$kc"; MATMUL_MC=$$mc MATMUL_KC=$$kc $(BIN)/matmul_neon$(EXE) -f neon_8x8 2048 | awk '$$2 == "neon_8x8"'; done; done
+	MATMUL_MC=4096 MATMUL_KC=4096 MATMUL_NC=4096 $(BIN)/matmul_neon$(EXE) -f neon_8x8 2048 4096
 	# 6.4 実験 4：OpenMP（gcc の libgomp を使う）
 	$(CC) $(MATMUL_OPT) -fopenmp $(call buildflags,$(CC) $(MATMUL_OPT) -fopenmp) \
 	    matmul/neon.c $(MATMUL_COMMON) -o $(BIN)/matmul_neon_omp$(EXE)

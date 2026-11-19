@@ -45,23 +45,16 @@
 
 コードは<https://github.com/minoki/simd-book>の`code/`以下にあり、重要な部分は本文に取り込んでいます。
 
-### 検証環境
+### 実行したマシン
 
-検証には、Apple Silicon Mac（M4 Pro）の上の仮想マシン（Ubuntu 24.04、aarch64）を使いました。gcc 13.3とclang 21、クロスコンパイラ（`x86_64-linux-gnu-gcc`、`riscv64-linux-gnu-gcc`、`aarch64-linux-gnu-gcc`）、QEMU 8.2.2の組み合わせです。`make check`でひと通りの検証が走ります。
+性能の数値は、次のマシンで測ります。
 
-この環境にはGPUがありませんが、CPUの上で動くソフトウェアの実装（Vulkanのlavapipe、OpenCLのPoCL、WebGPUのDeno）を使えば、GPU向けのコードも実際に走らせて、結果が正しいかは確かめられます。第10章のカーネルはこの方法で検証しました。
-
-この環境では実行できないものもあります。x86のAVX-512以降の命令（QEMU 8.2では動きません）、SpacemiT IME、MetalのMSLです。これらについては、命令の意味を仕様書の疑似コードの通りにCやC++で書いた**代用品**を用意し、カーネルをそれと組み合わせて走らせることで、パッキングのレイアウトや添字といった論理を確かめました（付録A.8）。命令そのものの挙動は、x86はZen 4のマシンとその上で動かしたIntel SDEで、IMEはK3の実機で、MetalはM4 Proで確かめています。
-
-### 実機
-
-性能の数値は、次の実機で測ります。
-
-- Apple M4 Pro（NEON、SME、Metal、ブラウザのWebGPU）
+- Apple M4 Pro（macOS。NEON、SME、Metal、ブラウザのWebGPU）
 - Intel Ice Lake、AMD Zen 4（AVX-512、VNNI、BF16）
 - SpacemiT K3（RISC-V。RVV 1.0を持つ2種類のコアを積み、X100コアはVLEN=256、A100コアはVLEN=1024。行列拡張のSpacemiT IMEは、本書ではA100コアで使う）
 - AMD Radeon 780M（Ryzen 9 7940HSの内蔵GPU。WindowsでOpenCL、Vulkan、ブラウザのWebGPU）
-- Intel SDE（AMXなど、手元の実機にないx86の拡張のエミュレーション）
+
+手元にない命令セットは、エミュレータで動かして正しさだけを確かめます。SVEとSMEはQEMUで、AMXはIntel SDEで実行します。QEMUではベクトル長を自由に変えられるので、SVEやRVVのコードが、どのベクトル長でも同じバイナリのまま正しく動くことも確かめられます。
 
 SpacemiT K3は、本書にとって特別に都合の良いマシンです。ベクトル長の違う2種類のコアが1つのチップに載っているので、「同じバイナリが違うベクトル長で動く」というベクトル長非依存（VLA）の主張を、エミュレータではなく実機で、しかも速度まで含めて確かめられます（第4.5節、第6.6節）。
 
@@ -69,30 +62,28 @@ SpacemiT K3は、本書にとって特別に都合の良いマシンです。ベ
 
 どこまで確認できたかは、対象によって大きく違います。本文でも節ごとに書きますが、ここに全体をまとめておきます。
 
-| 対象 | 検証環境での確認 | 性能 |
+| 対象 | 動作の確認 | 性能 |
 | --- | --- | --- |
-| plain C、自動ベクトル化 | ネイティブで実行し、参照実装と照合 | 仮想マシンで測定（第6.2節） |
-| NEON（`FMLA`） | 同上 | 同上。macOSでも測定し、スケーリングとAccelerateとの比較はmacOSで測定（第6.4節） |
+| plain C、自動ベクトル化 | M4 Proで実行し、参照実装と照合 | M4 Proで測定（第6.2節） |
+| NEON（`FMLA`） | 同上 | 同上（第6.4節） |
 | NEONの低精度（`SDOT`、`SMMLA`、`BFDOT`、`BFMMLA`） | 同上 | 同上（第7.4節） |
-| SVE、SVE2 | QEMUで照合（ベクトル長3通り） | 実機なし |
-| SME、SME2 | QEMUで照合（SVL 5通り）。M4 Pro（macOS）でも照合 | M4 Pro（macOS）で測定（第8.5節） |
-| x86 SSE、AVX、AVX2 | QEMUで照合。Zen 4でも照合 | Zen 4とIce Lakeで測定（第6.3節） |
-| x86 AVX-512 | 代用品による論理の確認と、Zen 4とSDEでの照合 | 同上 |
-| x86 VNNI、BF16 | 同上 | Zen 4で測定（第7.2節、第7.3節）。VNNIはIce Lakeでも測定 |
-| x86 AMX | 代用品による論理の確認と、SDEでの照合 | なし（性能は仕様の上の議論に留める） |
+| SVE、SVE2 | QEMUで照合（ベクトル長3通り） | なし |
+| SME、SME2 | M4 Proで照合。QEMUでSVLを5通り変えても照合 | M4 Proで測定（第8.5節） |
+| x86 SSE、AVX、AVX2 | Zen 4とIce Lakeで照合 | Zen 4とIce Lakeで測定（第6.3節） |
+| x86 AVX-512 | 同上。Intel SDEでも照合 | 同上 |
+| x86 VNNI、BF16 | Zen 4とIntel SDEで照合。VNNIはIce Lakeでも照合 | Zen 4で測定（第7.2節、第7.3節）。VNNIはIce Lakeでも測定 |
+| x86 AMX | Intel SDEで照合 | なし（性能は仕様の上の議論に留める） |
 | x86 ACE | なし（仕様の紹介のみ。実装したハードウェアがない） | なし |
-| RISC-V Vector 1.0 | QEMUで照合（VLEN 4通り）。K3の2種類のコアでも照合 | SpacemiT K3で測定（第6.6節） |
-| SpacemiT IME | 仕様書の疑似コードによる論理の確認と、K3のA100コアでの照合 | K3のA100コアで測定（第7.5節） |
-| GPU（OpenCL） | PoCLで照合。M4 ProとRadeon 780Mでも照合 | M4 Pro（第10.4節）とRadeon 780M（第10.7節）で測定 |
-| GPU（Vulkan） | lavapipeで照合。検証レイヤでAPIの使い方も確認。Radeon 780Mでも照合 | Radeon 780Mで測定（第10.7節） |
-| GPU（WebGPU） | Denoとlavapipeで照合。M4 ProとRadeon 780Mのブラウザでも照合 | M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）で測定（第10.5節） |
-| GPU（Metal） | `simdgroup_matrix`版の論理をC++の模型で確認。M4 Proで照合 | M4 Proで測定（第10.6節） |
-
-仮想マシンで測った数値は参考値です。絶対値は1割から2割は揺れますし、マルチスレッドのスケーリングは測定できませんでした（第6.4.5節）。スケーリングは、macOSの上で直接測り直しています。ただ、アキュムレータの本数を変えたときの傾向のように、同じマシンの中で比較する分には十分使えます。
+| RISC-V Vector 1.0 | K3の2種類のコアで照合。QEMUでVLENを4通り変えても照合 | SpacemiT K3で測定（第6.6節） |
+| SpacemiT IME | K3のA100コアで照合 | K3のA100コアで測定（第7.5節） |
+| GPU（OpenCL） | M4 ProとRadeon 780Mで照合 | M4 Pro（第10.4節）とRadeon 780M（第10.7節）で測定 |
+| GPU（Vulkan） | Radeon 780Mで照合。検証レイヤでAPIの使い方も確認 | Radeon 780Mで測定（第10.7節） |
+| GPU（WebGPU） | M4 ProとRadeon 780Mのブラウザで照合 | M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）で測定（第10.5節） |
+| GPU（Metal） | M4 Proで照合 | M4 Proで測定（第10.6節） |
 
 エミュレータの上で動いたとしても、確認できるのは命令の意味が合っていることだけで、速度については何も分かりません。性能の数値を載せるときは、必ず測定したマシンを明記します。
 
-実機を持っている読者が追試できるように、計測のコードと実行のコマンドはそのまま載せました（付録A.9、付録B）。`make bench-*`で、対象ごとのベンチマークが走ります。
+実機を持っている読者が追試できるように、計測のコードと実行のコマンドはそのまま載せました（付録A.9、付録B）。`make check`でひと通りの検証が、`make bench-*`で対象ごとのベンチマークが走ります。
 
 ## 表記の約束
 

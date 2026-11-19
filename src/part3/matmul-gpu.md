@@ -12,14 +12,14 @@
 
 | API | 本書での検証 | 性能の測定 |
 | --- | --- | --- |
-| OpenCL | PoCL（CPUで動くOpenCLの実装）で正当性を確認。M4 Pro（macOS）とRadeon 780M（Windows）でも照合 | M4 ProとRadeon 780Mで測定 |
-| WebGPU | Deno（`deno run --unstable-webgpu`）とlavapipeで正当性を確認。M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）でも照合 | M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）で測定 |
-| Metal | `simdgroup_matrix`版のロジックをC++のモックで確認。M4 Pro（macOS）で実行して照合 | M4 Proで測定 |
-| Vulkan | lavapipe（MesaのソフトウェアによるVulkanの実装）で正当性を確認。APIの使い方は検証レイヤで確認。Radeon 780M（Windows）でも照合 | Radeon 780Mで測定 |
+| OpenCL | M4 Pro（macOS）とRadeon 780M（Windows）で照合 | M4 ProとRadeon 780Mで測定 |
+| WebGPU | M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）で照合 | M4 Pro（Firefox、Safari）とRadeon 780M（Firefox、Chrome）で測定 |
+| Metal | M4 Pro（macOS）で照合 | M4 Proで測定 |
+| Vulkan | Radeon 780M（Windows）で照合。APIの使い方は検証レイヤで確認 | Radeon 780Mで測定 |
 
-検証に使った仮想マシンにはGPUがありません。しかし、CPUで動くソフトウェア実装を使えば、GPU向けのコードを実際に実行して、結果が正しいかどうかを確かめられます。OpenCLにはPoCL、Vulkanにはlavapipeがあります。WebGPUは、Denoの実装（内部はwgpu）がlavapipeの上で動きました。ほぼすべてのカーネルが、第5.2.1節と同じ検証（端数の出る大きさを含む小さい整数の入力で、ビット単位の一致を確認する）を通っています（Vulkanのcooperative matrix版だけは例外で、10.7節で述べます）。ただし、ソフトウェア実装での性能には意味がないので、数値は載せません。
+ほぼすべてのカーネルが、第5.2.1節と同じ検証（端数の出る大きさを含む小さい整数の入力で、ビット単位の一致を確認する）を通っています（Vulkanのcooperative matrix版だけは例外で、10.7節で述べます）。
 
-性能は実機で測ります。測定に使うマシンがAPIによって違うので、**API同士でGFLOP/sを直接比べることはできません**。比べられるのは、同じマシンで、素朴な版、タイリング、レジスタタイリングと進めたときにどれだけ改善するかです。10.8節の比較表にも、性能の数値は載せません。
+測定に使うマシンがAPIによって違うので、**API同士でGFLOP/sを直接比べることはできません**。比べられるのは、同じマシンで、素朴な版、タイリング、レジスタタイリングと進めたときにどれだけ改善するかです。10.8節の比較表にも、性能の数値は載せません。
 
 ## 10.1 素朴なカーネル
 
@@ -196,15 +196,13 @@ Radeon 780M（Windows）での結果は、同じマシンのVulkanと並べて�
 
 WebGPUのホスト側のコードを書く方法には、ブラウザ（JavaScript）、Rustのwgpu、C++のDawnなどがあります。本書ではJavaScriptで書きました（`code/gpu/webgpu/matmul.js`）。読者が最も試しやすく、同じコードとWGSLがAppleのGPUでもRadeonでも動くからです。同じシェーダをM4 ProとRadeonで比べるだけなら、OpenCLやVulkanでもできます。macOSにも（非推奨の扱いですが）OpenCLがあり、MoltenVKやKosmicKrispのようなサードパーティー製の実装を入れればVulkanも動きます。それでも、ブラウザさえあれば何も入れずに動くという点で、WebGPUが最も手軽です。
 
-同じ`matmul.js`を、ブラウザでは`index.html`から、ブラウザ以外ではDenoで実行できるようにしました。
+同じ`matmul.js`を、ブラウザでは`index.html`から、ブラウザ以外ではDenoで実行できるようにしてあります。
 
 ```sh
 cd code/gpu/webgpu
 python3 -m http.server 8000          # ブラウザで http://localhost:8000/ を開く
 deno run --unstable-webgpu --allow-read deno_main.js 256 512   # あるいは Deno で
 ```
-
-本書では、Denoとlavapipeを使って正当性を検証しました。DenoのWebGPUの実装はwgpuなので、WGSLはnagaによって各プラットフォームのシェーダ言語に変換されます（第9.6.1節）。
 
 ### ホスト側
 
@@ -321,9 +319,7 @@ Metalには、第9.7節で触れた行列演算ユニットを使うための`si
 
 この版は、`l`と`n`が32の倍数、`m`が8の倍数であることを仮定しています。`simdgroup_load`は矩形の領域をまとめて読むので、端数を扱うには、パッキングのときのゼロパディング（第5.9節）のような工夫が必要です。
 
-検証環境ではMetalを実行できないので、この版については論理だけを別の方法で確かめました。`simdgroup_matrix`の操作は、SIMD-groupの全スレッドが同時に呼ぶものなので、SIMD-groupごとに1回呼ぶことで動作を再現できます。`code/gpu/metal/emul/`に、`<metal_stdlib>`の代わりになるヘッダを用意しました。MSLをC++としてコンパイルするための最小限の定義と、`simdgroup_load`などを8 × 8の行優先の行列の操作として実装したものが入っています。これを使って、カーネルをthreadgroupとSIMD-groupごとに1回ずつ呼び、結果を参照実装と比べました（`make check-gpu`）。この方法で確かめられるのは、筆者によるMSLの仕様の解釈が正しいとした場合の、論理の正しさだけです。barrierを使う他の3つのカーネルはこの方法では再現できませんが、同じ論理をWGSL、OpenCL C、GLSLで検証しています。
-
-M4 Pro（macOS 26）で`make bench-metal`を走らせると、4つのカーネルはすべて検証を通りました。C++の模型で確かめた`simdgroup_matrix`版の論理は、実機でも正しかったことになります。性能を表10-7に示します。
+M4 Pro（macOS 26）で`make bench-metal`を走らせると、4つのカーネルはすべて検証を通りました。性能を表10-7に示します。
 
 <p class="table-caption">表10-7：Metalでの性能（M4 Pro、GFLOP/s）</p>
 
@@ -367,7 +363,7 @@ Vulkanのホスト側のコードは、非常に長くなります。インス�
 {{#include ../../code/gpu/vulkan/matmul_vk.c:buffers}}
 ```
 
-計算に使うバッファは`DEVICE_LOCAL`（GPU側のメモリ）に置きます。ホストとのデータのやりとりでは、`HOST_VISIBLE`（CPUからアクセスできる）の別のバッファを経由してコピーします。ディスクリートGPUでは、この2つは物理的に別のメモリです。ユニファイドメモリやlavapipeでは同じメモリなのでコピーは無駄ですが、Vulkanでは、コピーを省くかどうかもプログラマが判断します。10.6節のMetalでは1つのバッファで済んでいたことを、Vulkanでは明示的に書くことになります。
+計算に使うバッファは`DEVICE_LOCAL`（GPU側のメモリ）に置きます。ホストとのデータのやりとりでは、`HOST_VISIBLE`（CPUからアクセスできる）の別のバッファを経由してコピーします。ディスクリートGPUでは、この2つは物理的に別のメモリです。ユニファイドメモリでは同じメモリなのでコピーは無駄ですが、Vulkanでは、コピーを省くかどうかもプログラマが判断します。10.6節のMetalでは1つのバッファで済んでいたことを、Vulkanでは明示的に書くことになります。
 
 2つ目は、バインディングのレイアウトをすべて自分で書くことです。WebGPUの`layout: "auto"`に相当するものはありません。
 
@@ -385,7 +381,7 @@ Vulkanのホスト側のコードは、非常に長くなります。インス�
 
 コピーとdispatchの間に`vkCmdPipelineBarrier`を入れています。これはシェーダの中の`barrier()`とは別のもので、前のコマンドによる書き込みが次のコマンドから見えるようになるまで待つという、コマンド間の同期です。Vulkanでは、明示的に書かない限り、コマンドバッファの中のコマンド間でこのような同期は保証されません。他のAPIではドライバが行っていることを、Vulkanではプログラマが書く必要があるわけです。
 
-こうした同期を書き忘れても、ソフトウェア実装では問題なく動いてしまい、実機で初めて問題が現れることがあります。本書では、Khronosの検証レイヤ（`VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation`）を有効にして実行し、警告が出ないことを確認しました。Vulkanのコードを書くときは、検証レイヤを常に有効にしておくべきです。
+こうした同期を書き忘れても、たまたま問題なく動いてしまい、別のGPUやドライバで初めて問題が現れることがあります。本書では、Khronosの検証レイヤ（`VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation`）を有効にして実行し、警告が出ないことを確認しました。Vulkanのコードを書くときは、検証レイヤを常に有効にしておくべきです。
 
 ### シェーダ
 
@@ -407,7 +403,7 @@ Vulkanのホスト側のコードは、非常に長くなります。インス�
 
 `coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseA>`は、subgroup全体で持つ16 × 16の`f16`の行列で、積の左側に使うものを表す型です。行列の用途（`A`、`B`、アキュムレータ）が型に含まれているのは、用途によってレジスタへの要素の割り当て方が違う実装があるからです。`A`と`B`を`f16`にしたのは、多くのGPUの行列演算ユニットが、`f16`や`bf16`を入力として`f32`に累算するように作られているからです（第7章の低精度の命令と同じです）。使える型と大きさの組み合わせは、実行時に`vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR`で問い合わせます。
 
-lavapipeはこの拡張に対応していないので、検証環境ではコンパイルと`spirv-val`による検証だけを行い、実行はRadeon 780Mで行いました。ホスト側は、`f16`への変換と、拡張を有効にしたデバイスの作成が必要なので、`matmul_vk.c`とは別に書きました（`code/gpu/vulkan/matmul_vk_coopmat.c`）。`f16`への変換は、Cの`_Float16`型へのキャストに任せています。subgroupの大きさを指定できる場合（Vulkan 1.3の`requiredSubgroupSize`）は、取りうる大きさごとにパイプラインを作って測ります。
+ホスト側は、`f16`への変換と、拡張を有効にしたデバイスの作成が必要なので、`matmul_vk.c`とは別に書きました（`code/gpu/vulkan/matmul_vk_coopmat.c`）。`f16`への変換は、Cの`_Float16`型へのキャストに任せています。subgroupの大きさを指定できる場合（Vulkan 1.3の`requiredSubgroupSize`）は、取りうる大きさごとにパイプラインを作って測ります。
 
 ### Radeon 780Mでの測定
 
@@ -492,6 +488,6 @@ CPUでもGPUでも、行列乗算を速くするために行ったことは同�
 - バンクコンフリクトを避けてcoalescingを効かせられるかどうかは、各invocationにどの要素を担当させるかで決まります。本書のカーネルでは、担当する要素を16個おきに配置しました。
 - GPUでは、1つのinvocationが担当する要素を増やすとoccupancyが下がります。そのため、CPUと違って、担当する要素の数に最適な大きさがあります。
 - 4つのAPIでは、同じ5つの手順を違う書き方で書きます。ホスト側のコードの長さは、ドライバにどこまで任せるかによって変わります。Metalの`simdgroup_matrix`とVulkanのcooperative matrixは、subgroupを単位とする行列演算ユニットを使うための機能です。
-- 本書のコードは、CPUで動くソフトウェア実装（PoCL、lavapipe、Deno）で正当性を確認しました。性能はM4 ProとRadeon 780Mで測りました。Metalの`simdgroup_matrix`版は約4 TFLOP/sに達しましたが、共有メモリを使わない素朴なVulkanのcooperative matrix版は、`f32`のレジスタタイリング版にも届きませんでした。行列演算ユニットがあっても、データを届ける側を工夫しなければ速くなりません。
+- 本書のコードは、M4 ProとRadeon 780Mで正当性を確かめ、性能を測りました。Metalの`simdgroup_matrix`版は約4 TFLOP/sに達しましたが、共有メモリを使わない素朴なVulkanのcooperative matrix版は、`f32`のレジスタタイリング版にも届きませんでした。行列演算ユニットがあっても、データを届ける側を工夫しなければ速くなりません。
 
 次の第IV部では、まずプログラミング言語を設計する立場からSIMDを見直し、最後にSIMDの役割を考えます。
