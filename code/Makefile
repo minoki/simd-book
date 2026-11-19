@@ -129,7 +129,7 @@ ifeq ($(shell uname -m),aarch64)
 	$(CLANG) $(MATMUL_OPT) matmul/neon.c $(MATMUL_COMMON) -o $(BIN)/matmul_neon$(EXE) && $(BIN)/matmul_neon$(EXE)
 endif
 ifeq ($(shell uname -m),aarch64)
-	# 第7.4節。/proc/cpuinfo に i8mm が出なくても SMMLA は動く（付録 A.6）
+	# 第7.4節
 	$(CLANG) $(MATMUL_OPT) $(LOWPREC_ARCH) $(LOWPREC_NEON) $(LOWPREC_COMMON) -o $(BIN)/lowprec_neon$(EXE) && $(BIN)/lowprec_neon$(EXE)
 endif
 	# 第7.2・7.3節の x86 カーネルと第7.5節の IME カーネルの論理を、命令の意味を C で書いたもので確かめる。

@@ -683,12 +683,13 @@ void vecadd(size_t n, float c[restrict n], const float a[restrict n], const floa
 - 「[CPUの機能を実行時に検出する：実践編](https://zenn.dev/mod_poppo/articles/using-processor-features)」
 - 「[CPUの機能を実行時に検出する：RISC-V Linux編](https://zenn.dev/mod_poppo/articles/detect-processor-features-riscv-linux)」
 
-<!-- TODO: 削る？-->
 > **コラム：機能検出の結果と実際に動く命令がずれることがある**
 >
-> 検証環境で実際に起きた例です。本書の検証に使っているApple Silicon上の仮想マシンは、`/proc/cpuinfo`のFeaturesに`i8mm`を出さず、`getauxval(AT_HWCAP2)`の対応するビットも0です。ところが`SMMLA`命令（`vmmlaq_s32`）はネイティブで正しく動きます。ハイパーバイザが機能ビットを転送していないだけで、CPUには機能があるのです。
+> 検証環境で実際に起きた例です。本書の検証に使っているApple Silicon上の仮想マシンは、執筆の途中まで、`/proc/cpuinfo`のFeaturesに`i8mm`を出さず、`getauxval(AT_HWCAP2)`の対応するビットも0でした。ところが`SMMLA`命令（`vmmlaq_s32`）はネイティブで正しく動きました。ハイパーバイザが機能ビットを転送していなかっただけで、CPUには機能があったのです。その後、仮想マシン周りの更新を経て、今では`i8mm`が出るようになっています。同じマシンでも、ソフトウェアの版によって検出結果が変わるということです。
 >
 > 逆向きの例もあります。SpacemiT K3のX100コアは、`/proc/cpuinfo`の`isa`にSpacemiTの拡張を何も出しませんが、行列拡張IMEの`smt.vmadot`を実行できました（第7.5節）。
+>
+> OSやシェルが用意する機能一覧が、新しめの機能に追いついていないこともあります。Ice LakeのIntel Macでは、`sysctl machdep.cpu.leaf7_features`にAVX512VBMI2が出てきませんでした。Ryzen 9 7940HS（Zen 4）上のMSYS2では、`/proc/cpuinfo`の`flags`にAVX-512 VNNIもVBMI2も出てきませんでした。どちらも、CPUIDのビットを名前に直す表を持っていて、表にない機能は黙って省かれるようです。プログラムの中で検出するなら、`CPUID`を直接読むか、新しめのコンパイラの`__builtin_cpu_supports`を使うほうが確実です。
 >
 > こうしたことがあるので、検証環境は慎重に選ぶ必要があります。**使いたい機能に正式に対応したエミュレータや実機で実行するのが基本**です。機能ビットが立たない環境で検証すると、ディスパッチ先のコードが一度も実行されないまま、動いたと判断してしまうおそれがあります。
 >
