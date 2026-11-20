@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" font-family="sans-serif" font-size="13">
-  <rect width="760" height="340" fill="#fff"/>
-  <text x="20" y="24" font-weight="bold">アキュムレータの本数と総和のスループット（n=4096、clang 21、M4 Pro 上の仮想マシン）</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326" font-family="sans-serif" font-size="13">
+  <rect width="760" height="326" fill="#fff"/>
+  <text x="20" y="24" font-weight="bold">アキュムレータの本数と総和のスループット（n=4096、clang 22、M4 Pro）</text>
   <!-- axes: plot area x 90..700, y 50..270; y scale 0..60 GFLOP/s -->
   <g stroke="#333">
     <line x1="90" y1="270" x2="700" y2="270"/>
@@ -24,24 +24,24 @@
     <text x="84" y="54">60</text>
   </g>
   <text x="30" y="160" font-size="11" fill="#555" transform="rotate(-90 30 160)" text-anchor="middle">GFLOP/s</text>
-  <!-- bars: 7 slots, width 60, gap; values scalar 1.84, omp 14.4, x1 7.0, x2 13.9, x4 25.2, x8 44.7, x16 45.0 ; scale 220px/60 = 3.667 px per GFLOP/s -->
+  <!-- bars: 7 slots, width 60, gap; values (clang 22) scalar 1.68, omp 22.1, x1 6.35, x2 12.2, x4 24.8, x8 45.5, x16 45.5 ; scale 220px/60 = 3.667 px per GFLOP/s -->
   <g stroke="#333">
-    <rect x="110" y="263.3" width="50" height="6.7" fill="#ccc"/>
-    <rect x="195" y="217.2" width="50" height="52.8" fill="#ccc"/>
-    <rect x="280" y="244.3" width="50" height="25.7" fill="#cfe2ff"/>
-    <rect x="365" y="219.0" width="50" height="51.0" fill="#cfe2ff"/>
-    <rect x="450" y="177.6" width="50" height="92.4" fill="#cfe2ff"/>
-    <rect x="535" y="106.1" width="50" height="163.9" fill="#cfe2ff"/>
-    <rect x="620" y="105.0" width="50" height="165.0" fill="#cfe2ff"/>
+    <rect x="110" y="263.8" width="50" height="6.2" fill="#ccc"/>
+    <rect x="195" y="189.0" width="50" height="81.0" fill="#ccc"/>
+    <rect x="280" y="246.7" width="50" height="23.3" fill="#cfe2ff"/>
+    <rect x="365" y="225.3" width="50" height="44.7" fill="#cfe2ff"/>
+    <rect x="450" y="179.1" width="50" height="90.9" fill="#cfe2ff"/>
+    <rect x="535" y="103.2" width="50" height="166.8" fill="#cfe2ff"/>
+    <rect x="620" y="103.2" width="50" height="166.8" fill="#cfe2ff"/>
   </g>
   <g font-size="11" text-anchor="middle">
-    <text x="135" y="258">1.8</text>
-    <text x="220" y="212">14.4</text>
-    <text x="305" y="239">7.0</text>
-    <text x="390" y="214">13.9</text>
-    <text x="475" y="172">25.2</text>
-    <text x="560" y="101">44.7</text>
-    <text x="645" y="100">45.0</text>
+    <text x="135" y="259">1.7</text>
+    <text x="220" y="184">22.1</text>
+    <text x="305" y="242">6.4</text>
+    <text x="390" y="220">12.2</text>
+    <text x="475" y="174">24.8</text>
+    <text x="560" y="98">45.5</text>
+    <text x="645" y="98">45.5</text>
   </g>
   <g font-size="11" text-anchor="middle">
     <text x="135" y="288">スカラー</text>
@@ -53,10 +53,9 @@
     <text x="645" y="288">×16</text>
   </g>
   <!-- annotation: doubling region and saturation -->
-  <path d="M305 236 L390 210 L475 168 L560 96" fill="none" stroke="#c00" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <path d="M305 226 L390 202 L475 156 L560 80" fill="none" stroke="#c00" stroke-width="1.5" stroke-dasharray="5,3"/>
   <text x="280" y="150" font-size="11" fill="#c00">本数に比例（レイテンシ律速）</text>
-  <line x1="560" y1="90" x2="645" y2="90" stroke="#c00" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text x="602" y="78" font-size="11" fill="#c00" text-anchor="middle">頭打ち（演算器が埋まる）</text>
-  <text x="20" y="318" font-size="12" fill="#555">左の2本は比較用。スカラーは依存チェーン1本の逐次実行、omp simdはコンパイラの自動ベクトル化（clangは2本に展開）。</text>
-  <text x="20" y="334" font-size="12" fill="#555">仮想マシン上の測定なので、絶対値は1割から2割の幅で揺れる。</text>
+  <line x1="560" y1="80" x2="645" y2="80" stroke="#c00" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="602" y="68" font-size="11" fill="#c00" text-anchor="middle">頭打ち（演算器が埋まる）</text>
+  <text x="20" y="318" font-size="12" fill="#555">左の2本は比較用。スカラーは依存チェーン1本の逐次実行、omp simdはコンパイラの自動ベクトル化。</text>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" font-family="sans-serif" font-size="13">
   <rect width="760" height="370" fill="#fff"/>
-  <text x="20" y="24" font-weight="bold">各実装の性能（n=1024、1スレッド、clang 21、M4 Pro 上の仮想マシン）</text>
+  <text x="20" y="24" font-weight="bold">各実装の性能（n=1024、1スレッド、M4 Pro）</text>
   <g stroke="#ddd">
     <line x1="314.3" y1="52" x2="314.3" y2="300"/>
     <line x1="378.6" y1="52" x2="378.6" y2="300"/>
@@ -10,8 +10,8 @@
     <line x1="635.7" y1="52" x2="635.7" y2="300"/>
     <line x1="700.0" y1="52" x2="700.0" y2="300"/>
   </g>
-  <line x1="651.8" y1="48" x2="651.8" y2="300" stroke="#c00" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text x="651.8" y="44" font-size="11" fill="#c00" text-anchor="middle">理論ピーク 125</text>
+  <line x1="658.2" y1="48" x2="658.2" y2="300" stroke="#c00" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="658.2" y="44" font-size="11" fill="#c00" text-anchor="middle">理論ピーク 127</text>
   <g font-size="11" fill="#555" text-anchor="middle">
     <text x="250.0" y="316">0</text>
     <text x="314.3" y="316">20</text>
@@ -24,22 +24,22 @@
   </g>
   <text x="475.0" y="332" font-size="11" fill="#555" text-anchor="middle">GFLOP/s</text>
   <text x="242" y="78.0" text-anchor="end" font-size="12">スカラー（6.1）</text>
-  <rect x="250" y="60" width="7.0" height="28" fill="#fff3cd" stroke="#333"/>
-  <text x="263.0" y="78.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">2.2（1倍）</text>
+  <rect x="250" y="60" width="7.1" height="28" fill="#fff3cd" stroke="#333"/>
+  <text x="263.1" y="78.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">2.2（1倍）</text>
   <text x="242" y="118.0" text-anchor="end" font-size="12">plain C：ikj（6.2）</text>
-  <rect x="250" y="100" width="97.7" height="28" fill="#fff3cd" stroke="#333"/>
-  <text x="353.7" y="118.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">30.4（14倍）</text>
+  <rect x="250" y="100" width="103.1" height="28" fill="#fff3cd" stroke="#333"/>
+  <text x="359.1" y="118.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">32.1（14倍）</text>
   <text x="242" y="158.0" text-anchor="end" font-size="12">plain C：レジスタブロック（6.2）</text>
-  <rect x="250" y="140" width="266.1" height="28" fill="#fff3cd" stroke="#333"/>
-  <text x="522.1" y="158.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">82.8（38倍）</text>
+  <rect x="250" y="140" width="310.0" height="28" fill="#fff3cd" stroke="#333"/>
+  <text x="566.0" y="158.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">96.4（43倍）</text>
   <text x="242" y="198.0" text-anchor="end" font-size="12">NEON 8×8（6.4）</text>
-  <rect x="250" y="180" width="326.0" height="28" fill="#cfe2ff" stroke="#333"/>
-  <text x="582.0" y="198.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">101.4（47倍）</text>
+  <rect x="250" y="180" width="347.1" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="603.1" y="198.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">108.0（49倍）</text>
   <text x="242" y="238.0" text-anchor="end" font-size="12">NEON 8×12（6.4）</text>
-  <rect x="250" y="220" width="346.3" height="28" fill="#cfe2ff" stroke="#333"/>
-  <text x="602.3" y="238.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">107.7（50倍）</text>
-  <text x="242" y="278.0" text-anchor="end" font-size="12">OpenBLAS 0.3.26</text>
-  <rect x="250" y="260" width="321.2" height="28" fill="#e9ecef" stroke="#333"/>
-  <text x="577.2" y="278.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">99.9（46倍）</text>
-  <text x="20" y="358" font-size="12" fill="#555">括弧内はスカラー基準に対する倍率。OpenBLASはM4を認識せず、Neoverse N1向けのカーネルで動いている。</text>
+  <rect x="250" y="220" width="369.3" height="28" fill="#cfe2ff" stroke="#333"/>
+  <text x="625.3" y="238.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">114.9（52倍）</text>
+  <text x="242" y="278.0" text-anchor="end" font-size="12">OpenBLAS 0.3.34</text>
+  <rect x="250" y="260" width="357.4" height="28" fill="#e9ecef" stroke="#333"/>
+  <text x="613.4" y="278.0" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="4">111.2（50倍）</text>
+  <text x="20" y="358" font-size="12" fill="#555">括弧内はスカラー基準に対する倍率。OpenBLASはM4を認識せず、汎用のARMV8向けのカーネルで動いている。</text>
 </svg>
