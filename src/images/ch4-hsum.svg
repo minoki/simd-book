@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
   <rect width="760" height="330" fill="#fff"/>
-  <text x="20" y="24" font-weight="bold">AVXの水平加算：8要素を4、2、1と半分ずつ畳む</text>
+  <text x="20" y="24" font-weight="bold">AVXの水平加算：8要素を4、2、1と半分ずつ畳み込む</text>
   <g font-family="monospace" font-size="12">
     <!-- row 0: ymm 8 elements -->
     <text x="20" y="66">ymm</text>
