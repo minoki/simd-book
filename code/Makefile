@@ -86,7 +86,7 @@ all: check
 help:
 	@echo "検証（参照実装と照合する）"
 	@echo "  check          以下の check-* をすべて実行"
-	@echo "  check-native   ネイティブで実行できるもの（plain C、NEON、代用品を使った論理の確認）"
+	@echo "  check-native   ネイティブで実行できるもの（plain C、NEON、代用品を使ったロジックの確認）"
 	@echo "  check-x86      x86。AVX2まではQEMUで照合、AVX-512以降はビルドのみ"
 	@echo "  check-arm      SVEとSMEをQEMUで照合"
 	@echo "  check-riscv    RVVをQEMUで照合（VLEN=256と512）"
@@ -135,7 +135,7 @@ ifeq ($(shell uname -m),aarch64)
 	# 第7.4節
 	$(CLANG) $(MATMUL_OPT) $(LOWPREC_ARCH) $(LOWPREC_NEON) $(LOWPREC_COMMON) -o $(BIN)/lowprec_neon$(EXE) && $(BIN)/lowprec_neon$(EXE)
 endif
-	# 第7.2・7.3節の x86 カーネルと第7.5節の IME カーネルの論理を、命令の意味を C で書いたもので確かめる。
+	# 第7.2・7.3節の x86 カーネルと第7.5節の IME カーネルのロジックを、命令の意味を C で書いたもので確かめる。
 	# 命令そのものの検証ではない（x86 は SDE か実機、IME は K3 の実機で）
 	$(CC) $(MATMUL_OPT) -I lowprec/emul $(LOWPREC_X86) $(LOWPREC_COMMON) -o $(BIN)/lowprec_x86_emul$(EXE) && $(BIN)/lowprec_x86_emul$(EXE)
 	$(CC) $(MATMUL_OPT) -DIME_SIMULATE lowprec/rvv_ime.c $(LOWPREC_COMMON) -o $(BIN)/lowprec_ime_sim$(EXE) && $(BIN)/lowprec_ime_sim$(EXE)
@@ -237,7 +237,7 @@ check-gpu: $(BIN)
 	@if command -v $(DENO) >/dev/null 2>&1; then \
 	    $(DENO) run --unstable-webgpu --allow-read gpu/webgpu/deno_main.js; \
 	else echo "deno が見つからないので WebGPU は飛ばす"; fi
-	# Metal の simd カーネルの論理を、simdgroup_matrix の代用品の上で確かめる
+	# Metal の simd カーネルのロジックを、simdgroup_matrix の代用品の上で確かめる
 	$(CXX) -std=c++17 -w -I gpu/metal/emul gpu/metal/emul/simd_check.cpp \
 	    -o $(BIN)/metal_simd_check$(EXE) && $(BIN)/metal_simd_check$(EXE)
 

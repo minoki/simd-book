@@ -1,7 +1,7 @@
 第8章のコード。行列アクセラレータ。
 
 - `amx/matmul_bf16.c`  x86 AMX（AMX-BF16）の 32x32 マイクロカーネル (8.3)。第7章の lowprec の枠組みに乗せる。
-  QEMU では動かないので、`-I ../lowprec/emul` の代用品で論理だけ確かめ、命令は Intel SDE で検証する。
+  QEMU では動かないので、`-I ../lowprec/emul` の代用品でロジックだけ確かめ、命令は Intel SDE で検証する。
   Linux では arch_prctl(ARCH_REQ_XCOMP_PERM) で許可を求めてから使う。
 - `sme/matmul_f32.c`   Arm SME の f32 マイクロカーネル (8.5)。第6章の framework.c に乗せる。
   clang が必要。qemu-aarch64 -cpu max,sme512=on などで検証する。

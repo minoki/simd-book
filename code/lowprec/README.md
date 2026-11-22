@@ -12,8 +12,8 @@
 - `neon_bf16.c`  BFDOT 8x12 / BFMMLA 8x8 (7.4)
 - `neon_impls.c` Arm の実装の一覧。第6.4節の f32 版も並べる
 - `rvv_ime.c`    SpacemiT IME（smt.vmadot）16x32。K3 の A100 コア専用 (7.5)。
-  `-DIME_SIMULATE` で仕様書の疑似コードによる模型に差し替える
-- `emul/immintrin.h`：検証専用。x86 の実機も SDE もない環境で、x86 のカーネルの論理
+  `-DIME_SIMULATE` で仕様書の疑似コードによるモックに差し替える
+- `emul/immintrin.h`：検証専用。x86 の実機も SDE もない環境で、x86 のカーネルのロジック
   （パッキング、添字、補正）を確かめるための代用品。`-I lowprec/emul` でネイティブにビルドする
 
 Arm のコードは clang でビルドする（gcc はアキュムレータの配列をレジスタに置き切れない）。

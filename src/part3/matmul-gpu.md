@@ -168,7 +168,7 @@ WGSLと違うのは表記だけです。
 
 APIは、OpenCL 1.2の範囲で使いました（`CL_TARGET_OPENCL_VERSION 120`）。OpenCL 3.0では、必須の機能が1.2相当に戻されています。1.2の範囲で書いておけば、多くの実装で動きます。
 
-Apple Siliconのmacにも、OpenCL 1.2の実装があります。ヘッダが`<CL/cl.h>`ではなく`<OpenCL/cl.h>`であることと、リンク時に`-lOpenCL`ではなく`-framework OpenCL`を指定することに注意してください。`matmul_cl.c`では、`__APPLE__`でヘッダを切り替えています。
+Apple SiliconのmacOSにも、OpenCL 1.2の実装があります。ヘッダが`<CL/cl.h>`ではなく`<OpenCL/cl.h>`であることと、リンク時に`-lOpenCL`ではなく`-framework OpenCL`を指定することに注意してください。`matmul_cl.c`では、`__APPLE__`でヘッダを切り替えています。
 
 現在のOpenCLは、多くの環境で動くものの、実装の質にばらつきがあるという状況です。CPUでもGPUでもFPGAでも動くのは大きな利点ですが、性能や対応する機能はベンダーによって違います。行列演算ユニットのような新しいハードウェアの機能への対応も、他のAPIより遅れています。
 
@@ -461,7 +461,6 @@ Radeon 780M（Ryzen 9 7940HSの内蔵GPU。RDNA3で、12個のCUを持つ）で�
 | シェーダ言語 | OpenCL C | WGSL | MSL（C++） | GLSL、HLSL、Slang |
 | 動く範囲 | 広い（品質にばらつき） | ブラウザとネイティブ | Appleのみ | 広い |
 | 行列演算ユニット | なし | 実験的（subgroup matrix） | `simdgroup_matrix` | `VK_KHR_cooperative_matrix` |
-| 追試のしやすさ | 中 | 高 | 高（Macがあれば） | 低 |
 | 本書での測定機 | M4 ProとRadeon 780M | M4 ProとRadeon 780M | M4 Pro | Radeon 780M |
 
 ホスト側の行数は、第9.6節の5つの手順（デバイスの準備からGPU側の時間の計測まで）にあたる関数の行数で、空行とコメントは除いています。検証と、計測のための繰り返しの部分は含みません。Vulkanの行数が特に多いのは、他のAPIではドライバが決めていること（メモリの種類、レイアウト、コマンド間の同期）を、すべてプログラマが書くからです。その代わり、動作を細かく制御できます。

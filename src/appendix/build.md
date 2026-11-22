@@ -124,8 +124,16 @@ Ice Lakeの測定には、Intel Core i5-1038NG7（4コア、2020年の13イン�
 macOSには`/proc/cpuinfo`がありません。CPUの機能は`sysctl`で調べます。
 
 ```sh
-sysctl hw.optional | grep avx512           # OS が使えると判断した AVX-512 の機能
-sysctl machdep.cpu.leaf7_features          # CPUID leaf 7 のビットを名前にしたもの
+$ sysctl hw.optional | grep avx512           # OS が使えると判断した AVX-512 の機能
+hw.optional.avx512f: 1
+hw.optional.avx512cd: 1
+hw.optional.avx512dq: 1
+hw.optional.avx512bw: 1
+hw.optional.avx512vl: 1
+hw.optional.avx512ifma: 1
+hw.optional.avx512vbmi: 1
+$ sysctl machdep.cpu.leaf7_features          # CPUID leaf 7 のビットを名前にしたもの
+machdep.cpu.leaf7_features: RDWRFSGS TSC_THREAD_OFFSET SGX BMI1 AVX2 FDPEO SMEP BMI2 ERMS INVPCID FPU_CSDS AVX512F AVX512DQ RDSEED ADX SMAP AVX512IFMA CLFSOPT IPT AVX512CD SHA AVX512BW AVX512VL AVX512VBMI UMIP PKU GFNI VAES VPCLMULQDQ AVX512VNNI AVX512BITALG AVX512VPOPCNTDQ RDPID SGXLC FSREPMOV MDCLEAR IBRS STIBP L1DF ACAPMSR SSBD
 ```
 
 `hw.optional`に出るのはAVX-512の一部の機能だけなので、VNNIなどは`machdep.cpu.leaf7_features`で確かめます。`make bench-x86`は、Linuxでは`/proc/cpuinfo`を、macOSでは`machdep.cpu.features`と`machdep.cpu.leaf7_features`を見て、CPUが持たない拡張のカーネルを飛ばします。ただし、`leaf7_features`には、Ice Lakeが持っているはずのAVX512VBMI2が出てきませんでした。名前の表にない機能は出てこないようです。
@@ -188,13 +196,13 @@ QEMUで性能を測ってはいけません。QEMUは命令の意味を確かめ
 | OpenCL | PoCL（`pocl-opencl-icd`） | `matmul_cl`を実行 |
 | WebGPU | Deno（`deno run --unstable-webgpu`）。中身はwgpuで、lavapipeの上で動く | `deno_main.js`を実行。ブラウザ用と同じ`matmul.js`を使う |
 | WGSL | naga（`naga-cli`） | 文法と型を検証 |
-| Metal | なし | `simdgroup_matrix`版だけ、C++の模型で論理を確認（A.8節） |
+| Metal | なし | `simdgroup_matrix`版だけ、C++のモックでロジックを確認（A.8節） |
 
 lavapipeは`VK_KHR_cooperative_matrix`に対応していないので、第10.7節のcooperative matrixのシェーダについては、検証環境ではコンパイルと`spirv-val`による検証だけを行いました（実行はRadeon 780Mで行いました）。どの実装もCPUで動くので、性能の数値には意味がありません。
 
-## A.8 実行できない命令の論理を確かめる
+## A.8 実行できない命令のロジックを確かめる
 
-x86のAVX-512、VNNI、BF16、AMX、SpacemiT IME、Metalの`simdgroup_matrix`は、検証環境では実行できませんでした。そこで、カーネルが使う命令の意味を仕様書の疑似コードの通りにCやC++で書いた**代用品**を用意しました。カーネルをこの代用品と組み合わせてネイティブで実行し、論理だけを確認しています。
+x86のAVX-512、VNNI、BF16、AMX、SpacemiT IME、Metalの`simdgroup_matrix`は、検証環境では実行できませんでした。そこで、カーネルが使う命令の意味を仕様書の疑似コードの通りにCやC++で書いた**代用品**を用意しました。カーネルをこの代用品と組み合わせてネイティブで実行し、ロジックだけを確認しています。
 
 | 対象 | 代用品 | 使い方 |
 | --- | --- | --- |
@@ -202,7 +210,7 @@ x86のAVX-512、VNNI、BF16、AMX、SpacemiT IME、Metalの`simdgroup_matrix`は
 | SpacemiT IME | `code/lowprec/rvv_ime.c`の`vmadot_model` | `-DIME_SIMULATE`でインラインアセンブリの代わりに使う |
 | Metal `simdgroup_matrix` | `code/gpu/metal/emul/metal_stdlib` | MSLをC++として読み、SIMD-groupごとに1回カーネルを呼ぶ |
 
-本文に載せたカーネルのコードは変更せず、ヘッダの差し替えやマクロだけで切り替えられるようにしました。この方法で確認できるのは、パッキングのレイアウト、添字、補正項の計算といった論理の部分です。命令そのものの挙動については、筆者による仕様書の疑似コードの解釈が正しいことを前提にしているので、最終的には実機かSDEで確認する必要があります。AVX-512の`f32`のカーネル（第6.3節）も、この方法で論理を確認しています。
+本文に載せたカーネルのコードは変更せず、ヘッダの差し替えやマクロだけで切り替えられるようにしました。この方法で確認できるのは、パッキングのレイアウト、添字、補正項の計算といったロジックの部分です。命令そのものの挙動については、筆者による仕様書の疑似コードの解釈が正しいことを前提にしているので、最終的には実機かSDEで確認する必要があります。AVX-512の`f32`のカーネル（第6.3節）も、この方法でロジックを確認しています。
 
 IMEはK3の実機で（第7.5節）、x86はZen 4の実機とSDEで（A.4節）実際に実行し、代用品を使った場合と同じ検証を通ることを確認しました。仕様書で「実装定義」とされていた`C`のタイルのレイアウトも、疑似コードの通りでした。代用品のヘッダは、x86のホストでもそのまま使えます。その場合、AMXのプログラムはOSに許可を求めません（第8.3節）。
 
@@ -225,7 +233,7 @@ make check-native   # ネイティブで実行して参照実装と照合。x86�
 make check-x86      # AVX2 を QEMU（x86 のホストでは直接）で照合。AVX-512、VNNI、BF16、AMX はビルドだけ
 make check-arm      # SVE と SME を QEMU で照合（ベクトル長を変えて 2 通りずつ）
 make check-riscv    # RVV を vlen=256 と vlen=512 で照合。IME はビルドだけ
-make check-gpu      # WGSL の検証と、lavapipe、PoCL、Deno での照合、Metal の模型
+make check-gpu      # WGSL の検証と、lavapipe、PoCL、Deno での照合、Metal のモック
 make check          # 上記すべて
 ```
 
