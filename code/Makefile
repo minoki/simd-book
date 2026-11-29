@@ -33,8 +33,6 @@ NOVEC_CLANG := -fno-vectorize -fno-slp-vectorize
 CC_IS_CLANG := $(findstring clang,$(shell $(CC) --version 2>/dev/null))
 NOVEC_CC    := $(if $(CC_IS_CLANG),$(NOVEC_CLANG),$(NOVEC_GCC))
 SDE       ?= sde64 -spr
-NEON_ARCH := -march=armv8.2-a+dotprod+bf16
-I8MM_ARCH := -march=armv8.6-a+i8mm
 SVE_ARCH  := -march=armv8.2-a+sve
 SME_ARCH  := -march=armv9-a+sme
 AVX2_FLAGS   := -mavx2 -mfma
@@ -253,7 +251,7 @@ check: check-native check-x86 check-arm check-riscv check-gpu
 bench-neon: $(BIN)
 ifeq ($(shell uname -m),$(filter $(shell uname -m),aarch64 arm64))
 	# 表6-1・表7-5：クロックと命令のレイテンシ・スループット
-	$(CC) -O2 -march=armv8.6-a+dotprod+i8mm+bf16 matmul/neon_peak.c -o $(BIN)/neon_peak$(EXE) && $(BIN)/neon_peak$(EXE)
+	$(CC) -O2 matmul/neon_peak.c -o $(BIN)/neon_peak$(EXE) && $(BIN)/neon_peak$(EXE)
 	# 4.7.4 総和：L1 に収まる大きさと収まらない大きさ
 	$(CC) $(OPT) -fopenmp-simd vecadd/sum.c common/bench.c -lm -o $(BIN)/sum_neon$(EXE)
 	$(BIN)/sum_neon$(EXE) 4096

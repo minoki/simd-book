@@ -1,8 +1,65 @@
 /* 6章冒頭・7.4 AArch64 の理論ピークを求めるために、クロックと FMLA／SDOT／SMMLA／
    BFDOT／BFMMLA のレイテンシとスループットを測る（表6-1、表7-5）。
    ビルド: cc -O2 -march=armv8.6-a+dotprod+i8mm+bf16 matmul/neon_peak.c -o bin/neon_peak */
+#include <stdbool.h>
 #include <stdio.h>
 #include <time.h>
+
+#if defined(__linux)
+#include <sys/auxv.h>
+
+static bool has_dotprod(void) {
+    unsigned long hwcap = getauxval(AT_HWCAP);
+    return hwcap & HWCAP_ASIMDDP;
+}
+
+static bool has_i8mm(void) {
+    unsigned long hwcap2 = getauxval(AT_HWCAP2);
+    return hwcap2 & HWCAP2_I8MM;
+}
+
+static bool has_bf16(void) {
+    unsigned long hwcap2 = getauxval(AT_HWCAP2);
+    return hwcap2 & HWCAP2_BF16;
+}
+
+#elif defined(__APPLE__)
+#include <sys/sysctl.h>
+
+static bool query_cpu_feature(const char *name) {
+    int result = 0;
+    size_t len = sizeof(result);
+    int ok = sysctlbyname(name, &result, &len, NULL, 0);
+    return ok == 0 && result != 0;
+}
+
+static bool has_dotprod(void) {
+    return query_cpu_feature("hw.optional.arm.FEAT_DotProd");
+}
+
+static bool has_i8mm(void) {
+    return query_cpu_feature("hw.optional.arm.FEAT_I8MM");
+}
+
+static bool has_bf16(void) {
+    return query_cpu_feature("hw.optional.arm.FEAT_BF16");
+}
+
+#else
+
+static bool has_dotprod(void) {
+    return false;
+}
+
+static bool has_i8mm(void) {
+    return false;
+}
+
+static bool has_bf16(void) {
+    return false;
+}
+
+#endif
 
 static double now(void) {
     struct timespec t;
@@ -41,13 +98,21 @@ BENCH(fmla_ind, IND16(FMLA))
 BENCH(fmla_dep, DEP16(FMLA))
 BENCH(fmla_lane_ind, IND16(FMLAL))
 BENCH(fmla_lane_dep, DEP16(FMLAL))
+__attribute__((target("+dotprod")))
 BENCH(sdot_ind, IND16(SDOTL))
+__attribute__((target("+dotprod")))
 BENCH(sdot_dep, DEP16(SDOTL))
+__attribute__((target("+i8mm")))
 BENCH(smmla_ind, IND16(SMMLA))
+__attribute__((target("+i8mm")))
 BENCH(smmla_dep, DEP16(SMMLA))
+__attribute__((target("+bf16")))
 BENCH(bfdot_ind, IND16(BFDOTL))
+__attribute__((target("+bf16")))
 BENCH(bfdot_dep, DEP16(BFDOTL))
+__attribute__((target("+bf16")))
 BENCH(bfmmla_ind, IND16(BFMMLA))
+__attribute__((target("+bf16")))
 BENCH(bfmmla_dep, DEP16(BFMMLA))
 
 /* 依存する整数加算の連鎖。1 反復で 64 回、1 回 1 サイクル */
@@ -69,20 +134,24 @@ int main(void) {
     double ops = 64.0 * ITER;
     double ghz = ops / best(add_chain) / 1e9;
     printf("clock (add chain)       %.2f GHz\n", ghz);
-    struct { const char *name; double (*ind)(void), (*dep)(void); int macs; } t[] = {
-        {"fmla   v.4s           ", fmla_ind, fmla_dep, 4},
-        {"fmla   v.4s, v.s[0]   ", fmla_lane_ind, fmla_lane_dep, 4},
-        {"sdot   v.4s, v.4b[0]  ", sdot_ind, sdot_dep, 16},
-        {"smmla  v.4s           ", smmla_ind, smmla_dep, 32},
-        {"bfdot  v.4s, v.2h[0]  ", bfdot_ind, bfdot_dep, 8},
-        {"bfmmla v.4s           ", bfmmla_ind, bfmmla_dep, 16},
+    struct { const char *name; double (*ind)(void), (*dep)(void); int macs; bool available; } t[] = {
+        {"fmla   v.4s           ", fmla_ind, fmla_dep, 4, true},
+        {"fmla   v.4s, v.s[0]   ", fmla_lane_ind, fmla_lane_dep, 4, true},
+        {"sdot   v.4s, v.4b[0]  ", sdot_ind, sdot_dep, 16, has_dotprod()},
+        {"smmla  v.4s           ", smmla_ind, smmla_dep, 32, has_i8mm()},
+        {"bfdot  v.4s, v.2h[0]  ", bfdot_ind, bfdot_dep, 8, has_bf16()},
+        {"bfmmla v.4s           ", bfmmla_ind, bfmmla_dep, 16, has_bf16()},
     };
     printf("op                      latency  /cycle  MAC/cycle  peak(G op/s, 1 MAC = 2)\n");
     for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) {
-        double lat = best(t[i].dep) * ghz * 1e9 / ops;
-        double thr = ops / (best(t[i].ind) * ghz * 1e9);
-        printf("%s %6.2f  %6.2f  %9.1f  %6.1f\n", t[i].name, lat, thr,
-               thr * t[i].macs, thr * t[i].macs * 2 * ghz);
+        if (t[i].available) {
+            double lat = best(t[i].dep) * ghz * 1e9 / ops;
+            double thr = ops / (best(t[i].ind) * ghz * 1e9);
+            printf("%s %6.2f  %6.2f  %9.1f  %6.1f\n", t[i].name, lat, thr,
+                   thr * t[i].macs, thr * t[i].macs * 2 * ghz);
+        } else {
+            printf("%s unavailable\n", t[i].name);
+        }
     }
     printf("clock (add chain)       %.2f GHz\n", ops / best(add_chain) / 1e9);
     return 0;
